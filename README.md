@@ -32,29 +32,13 @@ pip install -r requirements.txt
 
 Since the database is already created and accessible, users do NOT need to create one. Instead, they should use the following connection details:
 
-Parameter
+Parameter                                            Value
+Host                                                192.168.1.77
+Port                                                5432
+Database                                            expense_tracker
+User                                                postgres
+Password                                            Expensetracking
 
-Value
-
-Host
-
-192.168.1.77
-
-Port
-
-5432
-
-Database
-
-expense_tracker
-
-User
-
-postgres
-
-Password
-
-Expensetracking
 
 3️⃣ Running the Flask API
 
