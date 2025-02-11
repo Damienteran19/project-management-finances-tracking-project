@@ -1,123 +1,102 @@
 Expense and Budget Tracking Application
+
 Overview
-The Expense and Budget Tracking Application is a robust financial management tool designed to help users keep track of their expenses, income, regular subscriptions, and planned investments. This application provides a secure and user-friendly platform to monitor personal finances, set budgets, and gain insights through a dynamic dashboard.
 
-Users can create an account using a unique username and password. For security, passwords are hashed using Bcrypt before being stored. The backend of the application is built with Python and Flask, while the frontend is developed using Blazor.
+This is a Flask-based Expense and Budget Tracking API that allows users to:
 
-Table of Contents
+Add and delete expenses
+
+View expense history
+
+Set budgets for different categories
+
+This project is designed to connect with a PostgreSQL database, which is already hosted and accessible remotely.
+
 Features
-Technologies
-Installation
-Backend Setup
-Frontend Setup
-Usage
-Project Structure
-Collaborators
-Professor in Charge
-Contributing
-License
-Acknowledgements
-Features
-User Registration and Authentication:
-Secure sign-up and log-in functionality.
-Passwords are securely hashed using Bcrypt.
-Expense Tracking:
-Add, edit, and delete expense records.
-Categorize expenses to monitor spending habits.
-Income Tracking:
-Record income from various sources.
-Regular Subscriptions:
-Track recurring expenses such as subscriptions and memberships.
-Planned Investments:
-Keep track of future investments and financial planning.
-Dashboard:
-Visual overview of financial data with charts and summaries.
-Technologies
-Backend:
-Python
-Flask
-Flask-Login (for managing user sessions)
-Bcrypt (for password hashing)
-Frontend:
-Blazor
-Database:
-PostgreSQL (or any SQL-based database, with SQL scripts provided for setup)
-Other Tools:
-Git for version control
-Installation
-Backend Setup
-Clone the Repository:
 
-bash
-Copy
-Edit
-git clone https://github.com/yourusername/expense-budget-tracker.git
-cd expense-budget-tracker/backend
-Create and Activate a Virtual Environment:
+✅ User Authentication - Secure login/logout system
+✅ Expense Management - Add, delete, and retrieve expenses
+✅ Budget Tracking - Set spending limits per category
+✅ Remote Access - Users connect to a shared PostgreSQL database
+✅ Blazor Frontend Compatible - Ready for integration with Blazor UI
 
-bash
-Copy
-Edit
-python3 -m venv venv
-source venv/bin/activate  # On Windows use: venv\Scripts\activate
-Install Dependencies:
+Requirements
 
-bash
-Copy
-Edit
+1️⃣ Install Dependencies
+
+First, install the required Python dependencies:
+
 pip install -r requirements.txt
-Configure Database Settings:
 
-Update your database connection details (host, database name, user, and password) in your configuration file (e.g., config.py or a .env file).
-Initialize the Database:
+2️⃣ Connect to the Remote Database
 
-Run the provided SQL script to create the necessary tables:
+Since the database is already created and accessible, users do NOT need to create one. Instead, they should use the following connection details:
 
-bash
-Copy
-Edit
-psql -U your_db_user -d your_db_name -f setup_database.sql
-Run the Flask Application:
+Parameter
 
-bash
-Copy
-Edit
+Value
+
+Host
+
+192.168.1.77
+
+Port
+
+5432
+
+Database
+
+expense_tracker
+
+User
+
+postgres
+
+Password
+
+Expensetracking
+
+3️⃣ Running the Flask API
+
+Run the Flask API using:
+
 python app.py
-Frontend Setup
-Navigate to the Frontend Directory:
 
-bash
-Copy
-Edit
-cd ../frontend
-Ensure .NET SDK is Installed:
+It will start running on:
 
-Make sure you have the latest .NET SDK installed for Blazor development.
-Build and Run the Blazor Application:
+http://192.168.1.77:5000/
 
-bash
-Copy
-Edit
-dotnet run
-Usage
-Access the Application:
+Test API Endpoints
 
-Open your web browser and navigate to the URL provided by the backend (e.g., http://localhost:5000) and the frontend (e.g., http://localhost:5001).
-User Registration:
+Check if server is running: GET /
 
-Click on the sign-up option.
-Provide a unique username and password.
-Upon successful registration, you will receive a confirmation message.
-Managing Finances:
+Get expenses for a user: GET /expenses/{user_id}
 
-Log in to access your personalized dashboard.
-Record expenses, income, subscriptions, and planned investments.
-View data summaries and charts to gain insights into your financial health.
-Project Structure
-bash
-Copy
-Edit
-expense-budget-tracker/
+Add an expense: POST /expenses/add
+
+Delete an expense: DELETE /expenses/delete/{expense_id}
+
+4️⃣ Accessing the Database via pgAdmin
+
+Users can connect using pgAdmin:
+
+Open pgAdmin
+
+Click Add New Server
+
+Use the following settings:
+
+Host: 192.168.1.77
+
+Port: 5432
+
+Database: expense_tracker
+
+Username: postgres
+
+Password: Expensetracking
+
+Click Save & Connect
 ├── backend/
 │   ├── app.py                 # Main Flask application
 │   ├── config.py              # Configuration settings (e.g., database, secret key)
