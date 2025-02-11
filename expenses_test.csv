@@ -1,0 +1,4 @@
+id,user_id,description,amount,category,date
+1,1,Groceries,50.75,Food,2024-02-01
+2,2,Rent,1200.0,Housing,2024-02-05
+3,3,Gym Membership,45.0,Health,2024-02-10
