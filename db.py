@@ -3,9 +3,9 @@ from flask_cors import CORS
 import psycopg2
 
 app = Flask(__name__)
-CORS(app)  # Allows Blazor frontend to communicate with Flask API
+CORS(app)  # Allow connections from frontend
 
-# PostgreSQL Database Connection
+# ✅ Connect to PostgreSQL
 def connect_db():
     return psycopg2.connect(
         dbname="expense_tracker",
@@ -15,7 +15,12 @@ def connect_db():
         port="5432"
     )
 
-### ✅ Get All Expenses for a User
+# ✅ Default Route
+@app.route("/", methods=["GET"])
+def home():
+    return "Flask Server is Running!", 200
+
+# ✅ Get All Expenses for a User
 @app.route("/expenses/<int:user_id>", methods=["GET"])
 def get_expenses(user_id):
     conn = connect_db()
@@ -27,7 +32,7 @@ def get_expenses(user_id):
     expense_list = [{"id": exp[0], "user_id": exp[1], "description": exp[2], "amount": exp[3], "category": exp[4], "date": str(exp[5])} for exp in expenses]
     return jsonify(expense_list)
 
-### ✅ Add a New Expense
+# ✅ Add a New Expense
 @app.route("/expenses/add", methods=["POST"])
 def add_expense():
     data = request.json
@@ -47,7 +52,7 @@ def add_expense():
 
     return jsonify({"message": "Expense added successfully!"})
 
-### ✅ Delete an Expense
+# ✅ Delete an Expense
 @app.route("/expenses/delete/<int:expense_id>", methods=["DELETE"])
 def delete_expense(expense_id):
     conn = connect_db()
@@ -58,6 +63,6 @@ def delete_expense(expense_id):
 
     return jsonify({"message": "Expense deleted successfully!"})
 
-### ✅ Run Flask Server
+# ✅ Run Flask Server
 if __name__ == "__main__":
-    app.run(host="0.0.0.0", port=5000, debug=True)  
+    app.run(host="0.0.0.0", port=5000, debug=True)  # Make Flask accessible in the network
