@@ -1,0 +1,61 @@
+# Ignore Visual Studio and Rider specific files
+.vs/
+.idea/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Ignore build and output folders
+bin/
+obj/
+out/
+*.dll
+*.exe
+*.pdb
+*.log
+*.cache
+*.vsix
+*.nupkg
+
+# Ignore temporary files
+*.bak
+*.tmp
+*.swp
+*.swo
+*.sln.ide
+
+# Ignore ASP.NET & Blazor specific files
+wwwroot/css/app.css
+wwwroot/css/app.css.map
+wwwroot/css/bootstrap.min.css
+wwwroot/css/bootstrap.min.css.map
+wwwroot/css/open-iconic-bootstrap.min.css
+wwwroot/css/open-iconic-bootstrap.min.css.map
+wwwroot/dist/
+wwwroot/node_modules/
+wwwroot/vendor/
+
+# Ignore dependency manager folders
+node_modules/
+packages/
+npm-debug.log
+yarn.lock
+
+# Ignore environment and configuration files
+.env
+*.config.local
+appsettings.*.json
+
+# Ignore Rider and JetBrains specific files
+.idea/
+*.iml
+
+# Ignore logs and crash reports
+*.log
+*.tlog
+crash.log
+error.log
+
+# Ignore compiled Razor files
+**/obj/**/*.cshtml.g.cs
