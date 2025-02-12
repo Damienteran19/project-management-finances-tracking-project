@@ -12,7 +12,7 @@ def connect_db():
             dbname="expense_tracker",
             user="postgres",
             password="Expensetracking",
-            host="192.168.1.77",
+            host="10.33.100.100",
             port="5432"
         )
         return conn
