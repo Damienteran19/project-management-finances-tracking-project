@@ -1,0 +1,18 @@
+/* Smooth animations */
+.fade-in { animation: fadeIn 0.5s ease-in; }
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Navigation & Buttons */
+.navbar-brand, .nav-link { transition: color 0.3s ease-in-out; }
+.navbar-brand:hover, .nav-link:hover { color: #f8c471 !important; }
+
+/* Cards */
+.card { transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2); }
+
+/* Flash Messages */
+.alert-container { position: fixed; top: 10px; right: 10px; z-index: 1050; width: 300px; }

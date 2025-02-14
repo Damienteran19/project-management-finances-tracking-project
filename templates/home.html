@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{% block title %}Home{% endblock %}
+
+{% block content %}
+<div class="container-fluid text-center py-5">
+    <h1 class="display-4 fade-in">Welcome to Expense Tracker</h1>
+    <p class="lead fade-in">Take control of your finances with our intuitive tracking tool.</p>
+
+    <div class="row g-4 mt-4">
+        {% for feature in [
+            {"title": "Track Expenses", "desc": "Keep track of all your expenses. Coming in Sprint 2!"},
+            {"title": "Set Budgets", "desc": "Monitor budgets for different categories. Coming in Sprint 2!"},
+            {"title": "Visualize Data", "desc": "Interactive charts to analyze spending. Coming in Sprint 3!"}
+        ] %}
+        <div class="col-md-4 fade-in">
+            <div class="card h-100 shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">{{ feature.title }}</h5>
+                    <p class="card-text">{{ feature.desc }}</p>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
