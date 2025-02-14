@@ -1,3 +1,4 @@
+```
 Sprint1/
 ├── backups/              # Database backup files (contains SQL file for initial setup)
 ├── static/              # Static assets
