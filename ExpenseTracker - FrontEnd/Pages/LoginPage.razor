@@ -18,6 +18,9 @@
 </div>
 <button @onclick="Login">Login</button>
 
+<!-- Back to Home Button -->
+<button @onclick="GoBackHome" class="btn btn-secondary">Back to Home</button>
+
 @code {
     private string username = "";
     private string password = "";
@@ -38,7 +41,13 @@
         else
         {
             errorMessage = "Invalid username or password.";
+            StateHasChanged(); // Trigger re-render to show error message
         }
+    }
+
+    private void GoBackHome()
+    {
+        Navigation.NavigateTo("/"); // Navigate to Home
     }
 }
 
