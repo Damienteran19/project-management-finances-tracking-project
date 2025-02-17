@@ -1,7 +1,15 @@
 ﻿@page "/"
 
-<PageTitle>Home</PageTitle>
+@inject NavigationManager Navigation
 
-<h1>Hello, world!</h1>
+<h1>Welcome to Expense Tracker</h1>
+<p>This is your homepage.</p>
 
-Welcome to your new app.
+<button @onclick="NavigateToLogin" class="login-button">Login</button>
+
+@code {
+    private void NavigateToLogin()
+    {
+        Navigation.NavigateTo("/login");
+    }
+}
