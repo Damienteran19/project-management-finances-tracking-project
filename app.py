@@ -1,5 +1,6 @@
 import os
 import logging
+import secrets
 from flask import Flask
 from flask_sqlalchemy import SQLAlchemy
 from flask_login import LoginManager
@@ -16,10 +17,13 @@ login_manager = LoginManager()
 
 # Create the app
 app = Flask(__name__)
-app.secret_key = os.environ.get("SESSION_SECRET")
+
+# Set the secret key with a default value if the environment variable is not set
+default_secret_key = secrets.token_hex(16)  # Generates a random hex key
+app.secret_key = os.environ.get("SESSION_SECRET", default_secret_key)
 
 # Database configuration
-app.config["SQLALCHEMY_DATABASE_URI"] = os.environ.get("DATABASE_URL")
+app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://postgres:159123@localhost:5432/expenses_test"
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
