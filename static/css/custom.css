@@ -1,23 +1,23 @@
 /* Basic custom styles */
 body {
-    background-color: #1a1a1a;
-    color: #ffffff;
+    background-color: #212529;
+    color: #f8f9fa;
 }
 
 .card {
     margin-bottom: 20px;
-    background-color: #2a2a2a;
-    border: 1px solid #3a3a3a;
+    background-color: #343a40;
+    border: 1px solid #495057;
 }
 
 .card-header {
-    background-color: #3a3a3a;
-    border-bottom: 1px solid #4a4a4a;
+    background-color: #495057;
+    border-bottom: 1px solid #6c757d;
 }
 
 .navbar {
     margin-bottom: 20px;
-    background-color: #2a2a2a !important;
+    background-color: #343a40 !important;
 }
 
 .alert {
@@ -36,15 +36,16 @@ body {
 
 /* Form styles */
 .form-control {
-    background-color: #2a2a2a;
-    border: 1px solid #3a3a3a;
-    color: #ffffff;
+    background-color: #343a40;
+    border: 1px solid #495057;
+    color: #f8f9fa;
 }
 
 .form-control:focus {
-    background-color: #2a2a2a;
-    border-color: #4a4a4a;
-    color: #ffffff;
+    background-color: #343a40;
+    border-color: #6c757d;
+    color: #f8f9fa;
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
 }
 
 .btn-primary {
