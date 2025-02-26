@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+
+{% block content %}
+<h2>Welcome to Your Financial Dashboard</h2>
+
+<div class="row mt-4">
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Overview</h5>
+                <p class="card-text">Track your monthly expenses and budget here (Coming soon)</p>
+                <a href="{{ url_for('expenses') }}" class="btn btn-primary">View Expenses</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Budget Status</h5>
+                <p class="card-text">Monitor your budget progress (Coming soon)</p>
+                <a href="{{ url_for('budget') }}" class="btn btn-primary">View Budget</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Recent Activity</h5>
+                <p class="card-text">View your recent transactions (Coming soon)</p>
+                <a href="{{ url_for('reports') }}" class="btn btn-primary">View Reports</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
