@@ -69,7 +69,7 @@ def dashboard():
 @app.route('/expenses')
 @login_required
 def expenses():
-    return render_template('placeholder.html', title='Expenses', message='Expenses page coming in next sprint')
+    return render_template('expenses.html', title='Expenses', message='Expenses page coming in next sprint')
 
 @app.route('/budget')
 @login_required
