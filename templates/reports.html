@@ -3,43 +3,55 @@
 {% block title %}Reports{% endblock %}
 
 {% block content %}
-<h2>Recent Transactions</h2>
+<h2>Expense Analysis</h2>
 
 <div class="row mt-4">
-    <!-- Chart Card -->
-    <div class="col-md-12 mb-4">
+    <!-- Spending Overview Pie Chart -->
+    <div class="col-md-6 mb-4">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Spending Overview by Category</h5>
-                <canvas id="spendingChart"></canvas>
+                <canvas id="spendingCategoryChart"></canvas>
             </div>
         </div>
     </div>
 
-    <!-- Transaction Form -->
-    <form id="transaction-form">
-        <input type="text" id="description" placeholder="Description" required>
-        <input type="number" id="amount" placeholder="Amount" required>
-        <input type="text" id="category" placeholder="Category" required>
-        <button type="submit">Add Transaction</button>
-    </form>
-
-    <!-- Transactions Table Card -->
-    <div class="col-md-12">
+    <!-- Total Expenses Histogram -->
+    <div class="col-md-6 mb-4">
         <div class="card">
             <div class="card-body">
-                <h5 class="card-title">Recent Transactions</h5>
-                <table class="table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Transaction</th>
-                            <th scope="col">Amount</th>
-                            <th scope="col">Category</th>
-                            <th scope="col">Actions</th>
-                        </tr>
-                    </thead>
-                    <tbody id="transactions-table-body"></tbody>
-                </table>
+                <h5 class="card-title">Total Expenses Distribution</h5>
+                <canvas id="expenseHistogram"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top 5 Expenses Bar Chart -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Top 5 Expenses</h5>
+                <canvas id="topExpensesChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Monthly Spending Trends -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Monthly Spending Trends</h5>
+                <canvas id="monthlyTrendChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category-wise Expense Proportion (Doughnut Chart) -->
+    <div class="col-md-6 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Category-wise Expense Proportion</h5>
+                <canvas id="categoryProportionChart"></canvas>
             </div>
         </div>
     </div>
@@ -47,92 +59,65 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", () => {
-        loadTransactions();
-        updateChart();
-        document.getElementById("transaction-form").addEventListener("submit", addTransaction);
+    document.addEventListener("DOMContentLoaded", function () {
+        loadExpenseData();
     });
 
-    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
-    function addTransaction(event) {
-        event.preventDefault();
-
-        const name = document.getElementById("description").value.trim();
-        const amount = parseFloat(document.getElementById("amount").value.trim());
-        const category = document.getElementById("category").value.trim();
-
-        if (!name || isNaN(amount) || !category) {
-            alert("Please enter valid details.");
+    function loadExpenseData() {
+        if (expenses.length === 0) {
+            console.log("No expenses found.");
             return;
         }
-
-        const transaction = { name, amount, category };
-        transactions.push(transaction);
-        localStorage.setItem('transactions', JSON.stringify(transactions));
-
-        appendTransactionToTable(transaction);
-        updateChart();
-
-        document.getElementById("transaction-form").reset();
+        drawCategoryChart();
+        drawExpenseHistogram();
+        drawTopExpensesChart();
+        drawMonthlyTrendChart();
+        drawCategoryProportionChart();
     }
 
-    function loadTransactions() {
-        transactions.forEach(transaction => appendTransactionToTable(transaction));
-    }
-
-    function appendTransactionToTable(transaction) {
-        const tableBody = document.getElementById("transactions-table-body");
-        const newRow = document.createElement("tr");
-
-        newRow.innerHTML = `
-            <td>${transaction.name}</td>
-            <td>${transaction.amount.toFixed(2)}</td>
-            <td>${transaction.category}</td>
-            <td>
-                <button class="btn btn-danger btn-sm" onclick="deleteTransaction(this)">Delete</button>
-            </td>
-        `;
-
-        tableBody.appendChild(newRow);
-    }
-
-    function deleteTransaction(button) {
-        const row = button.closest("tr");
-        const name = row.cells[0].innerText.trim();
-
-        transactions = transactions.filter(t => t.name !== name);
-        localStorage.setItem('transactions', JSON.stringify(transactions));
-
-        row.remove();
-        updateChart();
-    }
-
-    let chart;
-    function updateChart() {
-        const ctx = document.getElementById("spendingChart").getContext("2d");
-
+    // Spending Overview by Category (Pie Chart)
+    function drawCategoryChart() {
+        let ctx = document.getElementById("spendingCategoryChart").getContext("2d");
         let categoryTotals = {};
-        transactions.forEach(t => {
-            categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+
+        expenses.forEach(expense => {
+            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
         });
 
-        const labels = Object.keys(categoryTotals);
-        const data = Object.values(categoryTotals);
+        let labels = Object.keys(categoryTotals);
+        let data = Object.values(categoryTotals);
 
-        if (chart) {
-            chart.destroy();
-        }
-
-        chart = new Chart(ctx, {
-            type: 'bar',
+        new Chart(ctx, {
+            type: 'pie',
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Total Spending',
                     data: data,
-                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
-                    borderColor: 'rgba(75, 192, 192, 1)',
+                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+
+    // Expense Histogram
+    function drawExpenseHistogram() {
+        let ctx = document.getElementById("expenseHistogram").getContext("2d");
+        let amounts = expenses.map(expense => expense.amount);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: amounts.map((_, i) => `Expense ${i + 1}`),
+                datasets: [{
+                    label: 'Expense Amount',
+                    data: amounts,
+                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
+                    borderColor: 'rgba(255, 99, 132, 1)',
                     borderWidth: 1
                 }]
             },
@@ -146,6 +131,99 @@
             }
         });
     }
-</script>
 
+    // Top 5 Expenses (Bar Chart)
+    function drawTopExpensesChart() {
+        let ctx = document.getElementById("topExpensesChart").getContext("2d");
+        let sortedExpenses = [...expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
+
+        let labels = sortedExpenses.map(expense => expense.name);
+        let data = sortedExpenses.map(expense => expense.amount);
+
+        new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Top Expenses',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Monthly Spending Trends (Line Chart)
+    function drawMonthlyTrendChart() {
+        let ctx = document.getElementById("monthlyTrendChart").getContext("2d");
+        let monthlyTotals = {};
+
+        expenses.forEach(expense => {
+            let date = new Date(expense.id);
+            let month = `${date.getFullYear()}-${date.getMonth() + 1}`;
+            monthlyTotals[month] = (monthlyTotals[month] || 0) + expense.amount;
+        });
+
+        let labels = Object.keys(monthlyTotals).sort();
+        let data = labels.map(month => monthlyTotals[month]);
+
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Monthly Spending',
+                    data: data,
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    fill: false
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+
+    // Category-wise Expense Proportion (Doughnut Chart)
+    function drawCategoryProportionChart() {
+        let ctx = document.getElementById("categoryProportionChart").getContext("2d");
+        let categoryTotals = {};
+
+        expenses.forEach(expense => {
+            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+        });
+
+        let labels = Object.keys(categoryTotals);
+        let data = Object.values(categoryTotals);
+
+        new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: labels,
+                datasets: [{
+                    data: data,
+                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    }
+</script>
 {% endblock %}
