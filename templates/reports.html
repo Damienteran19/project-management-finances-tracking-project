@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+
+{% block title %}Reports{% endblock %}
+
+{% block content %}
+<h2>Recent Transactions</h2>
+
+<div class="row mt-4">
+    <!-- Chart Card -->
+    <div class="col-md-12 mb-4">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Spending Overview by Category</h5>
+                <canvas id="spendingChart"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Transaction Form -->
+    <form id="transaction-form">
+        <input type="text" id="description" placeholder="Description" required>
+        <input type="number" id="amount" placeholder="Amount" required>
+        <input type="text" id="category" placeholder="Category" required>
+        <button type="submit">Add Transaction</button>
+    </form>
+
+    <!-- Transactions Table Card -->
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Recent Transactions</h5>
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Transaction</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Category</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transactions-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        loadTransactions();
+        updateChart();
+        document.getElementById("transaction-form").addEventListener("submit", addTransaction);
+    });
+
+    let transactions = JSON.parse(localStorage.getItem('transactions')) || [];
+
+    function addTransaction(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("description").value.trim();
+        const amount = parseFloat(document.getElementById("amount").value.trim());
+        const category = document.getElementById("category").value.trim();
+
+        if (!name || isNaN(amount) || !category) {
+            alert("Please enter valid details.");
+            return;
+        }
+
+        const transaction = { name, amount, category };
+        transactions.push(transaction);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+
+        appendTransactionToTable(transaction);
+        updateChart();
+
+        document.getElementById("transaction-form").reset();
+    }
+
+    function loadTransactions() {
+        transactions.forEach(transaction => appendTransactionToTable(transaction));
+    }
+
+    function appendTransactionToTable(transaction) {
+        const tableBody = document.getElementById("transactions-table-body");
+        const newRow = document.createElement("tr");
+
+        newRow.innerHTML = `
+            <td>${transaction.name}</td>
+            <td>${transaction.amount.toFixed(2)}</td>
+            <td>${transaction.category}</td>
+            <td>
+                <button class="btn btn-danger btn-sm" onclick="deleteTransaction(this)">Delete</button>
+            </td>
+        `;
+
+        tableBody.appendChild(newRow);
+    }
+
+    function deleteTransaction(button) {
+        const row = button.closest("tr");
+        const name = row.cells[0].innerText.trim();
+
+        transactions = transactions.filter(t => t.name !== name);
+        localStorage.setItem('transactions', JSON.stringify(transactions));
+
+        row.remove();
+        updateChart();
+    }
+
+    let chart;
+    function updateChart() {
+        const ctx = document.getElementById("spendingChart").getContext("2d");
+
+        let categoryTotals = {};
+        transactions.forEach(t => {
+            categoryTotals[t.category] = (categoryTotals[t.category] || 0) + t.amount;
+        });
+
+        const labels = Object.keys(categoryTotals);
+        const data = Object.values(categoryTotals);
+
+        if (chart) {
+            chart.destroy();
+        }
+
+        chart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Total Spending',
+                    data: data,
+                    backgroundColor: 'rgba(75, 192, 192, 0.6)',
+                    borderColor: 'rgba(75, 192, 192, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+{% endblock %}

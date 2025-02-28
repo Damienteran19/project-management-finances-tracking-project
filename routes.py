@@ -95,4 +95,4 @@ def budget():
 @app.route('/reports')
 @login_required
 def reports():
-    return render_template('placeholder.html', title='Reports', message='Reports page coming in next sprint')
+    return render_template('reports.html', title='Reports', message='Reports page coming in next sprint')
