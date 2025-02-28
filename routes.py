@@ -2,6 +2,7 @@ from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db
 from models import User
+import re
 
 @app.route('/')
 def index():
@@ -23,8 +24,23 @@ def register():
             flash('Username already exists', 'danger')
             return redirect(url_for('register'))
         
+        if not username:
+            flash('Please fill out this field', 'danger')
+            return redirect(url_for('register'))
+        
+        email_pattern = r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$'
+
+        if not re.match(email_pattern, email):
+            flash('Invalid email format', 'danger')
+            return render_template('register.html')
+
         if User.query.filter_by(email=email).first():
             flash('Email already registered', 'danger')
+            return redirect(url_for('register'))
+        
+        
+        if not password:
+            flash('Password is required', 'danger')
             return redirect(url_for('register'))
         
         user = User(username=username, email=email)
