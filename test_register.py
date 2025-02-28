@@ -23,6 +23,25 @@ def client():
     with app.app_context():
         db.drop_all()
 
+def test_already_authenticated(client):
+    #Test that a user cannot access the register page when already authenticated.
+    with app.app_context():
+        user = User(username="testuser", email="test@example.com")
+        user.set_password("password123")
+        db.session.add(user)
+        db.session.commit()
+
+    # Login the user first
+    client.post('/login', data={
+        'username': 'testuser',
+        'password': 'password123'
+    }, follow_redirects=True)
+
+    # Try accessing the register page while authenticated
+    response = client.get('/register', follow_redirects=True)
+
+    assert response.status_code == 200
+    assert b'Dashboard' in response.data
 
 ####success
 def test_register_success(client):
