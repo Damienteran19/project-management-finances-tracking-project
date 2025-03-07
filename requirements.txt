@@ -1,3 +1,4 @@
+#Use the following command: pip install -r requirements.txt
 blinker==1.9.0
 click==8.1.8
 dnspython==2.7.0
