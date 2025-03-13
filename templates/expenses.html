@@ -27,7 +27,8 @@
             <input type="number" id="expense-amount" class="form-control" placeholder="Amount" required>
         </div>
         <div class="form-group">
-            <input type="text" id="expense-category" class="form-control" placeholder="Category" required>
+            <input type="text" id="expense-category" class="form-control" placeholder="Category" list="category-list" required>
+            <datalist id="category-list"></datalist>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
     </form>
@@ -56,13 +57,15 @@
 <!-- JavaScript for Handling Expenses -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    let categoryUsage = JSON.parse(localStorage.getItem("categoryUsage")) || {};
+
     document.addEventListener("DOMContentLoaded", () => {
         loadExpenses();
         updateChart();
+        updateCategorySuggestions();
         document.getElementById("expense-form").addEventListener("submit", addExpense);
     });
-
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
     function addExpense(event) {
         event.preventDefault();
@@ -79,6 +82,10 @@
         const expense = { id: Date.now(), name, amount, category };
         expenses.push(expense);
         localStorage.setItem("expenses", JSON.stringify(expenses));
+
+        // Update category usage
+        categoryUsage[category] = (categoryUsage[category] || 0) + 1;
+        updateCategorySuggestions();
 
         appendExpenseToTable(expense);
         updateChart();
@@ -115,6 +122,27 @@
         updateChart();
     }
 
+    function updateCategorySuggestions() {
+        const categoryList = document.getElementById("category-list");
+        categoryList.innerHTML = "";  // Clear existing suggestions
+
+        // Sort categories by usage and keep the top 5
+        const sortedCategories = Object.entries(categoryUsage)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(entry => entry[0]);
+
+        // Store updated category usage in localStorage
+        localStorage.setItem("categoryUsage", JSON.stringify(categoryUsage));
+
+        // Add categories to the datalist
+        sortedCategories.forEach(category => {
+            const option = document.createElement("option");
+            option.value = category;
+            categoryList.appendChild(option);
+        });
+    }
+
     let expenseChart;
     function updateChart() {
         const ctx = document.getElementById("expenseChart").getContext("2d");
@@ -143,23 +171,16 @@
             },
             options: {
                 responsive: true,
-                maintainAspectRatio: false,  // Prevents excessive stretching
+                maintainAspectRatio: false,
                 layout: {
-                    padding: {
-                        left: 10,
-                        right: 10,
-                        top: 10,
-                        bottom: 10
-                    }
+                    padding: { left: 10, right: 10, top: 10, bottom: 10 }
                 },
                 plugins: {
-                    legend: {
-                        display: true,
-                        position: 'bottom'
-                    }
+                    legend: { display: true, position: 'bottom' }
                 }
             }
         });
     }
 </script>
 {% endblock %}
+
