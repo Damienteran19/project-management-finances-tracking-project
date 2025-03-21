@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block title %}Budget{% endblock %}
+
+{% block content %}
+<h2>Budget Overview</h2>
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Expenses</h5>
+                <p class="card-text">Track your expenses here</p>
+                <a href="{{ url_for('expenses') }}" class="btn btn-primary">View Expenses</a>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Income</h5>
+                <p class="card-text">Track your income here</p>
+                <a href="{{ url_for('income') }}" class="btn btn-primary">View Income</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -66,6 +66,10 @@ def logout():
 def dashboard():
     return render_template('dashboard.html')
 
+@app.route('/budget')
+def budget():
+    return render_template('budget.html')
+
 @app.route('/expenses')
 @login_required
 def expenses():
