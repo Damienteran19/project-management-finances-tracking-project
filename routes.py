@@ -1,7 +1,7 @@
 from flask import render_template, redirect, url_for, flash, request
 from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db
-from models import User
+from models import User, Expense, Budget
 
 @app.route('/')
 def index():
@@ -64,21 +64,59 @@ def logout():
 @app.route('/dashboard')
 @login_required
 def dashboard():
-    return render_template('dashboard.html')
+    user_expenses = Expense.query.filter_by(user_id=current_user.id).all()
+    return render_template('dashboard.html', expenses=user_expenses)
 
-@app.route('/budget')
-def budget():
-    return render_template('budget.html')
+@app.route('/add_expense', methods=['POST'])
+@login_required
+def add_expense():
+    amount = request.form.get('expense_amount')
+    description = request.form.get('expense_name')
+    category = request.form.get('expense_category')
+
+
+    if not amount or not description or not category:
+        flash("All fields are required", "danger")
+        return redirect(url_for('expenses'))
+
+    new_expense = Expense(
+        amount=float(amount),
+        description=description,
+        category=category,
+        user_id=current_user.id
+    )
+    db.session.add(new_expense)
+    db.session.commit()
+
+    # flash("Expense added successfully!", "success")
+    # return redirect(url_for('expenses'))
+    return redirect(url_for('expenses'))
+
+@app.route('/delete_expense/<int:expense_id>', methods=['POST'])
+@login_required
+def delete_expense(expense_id):
+    expense = Expense.query.get(expense_id)
+
+    if expense and expense.user_id == current_user.id:
+        db.session.delete(expense)
+        db.session.commit()
+        flash("Expense deleted successfully!", "success")
+    else:
+        flash("Expense not found or unauthorized", "danger")
+
+    return redirect(url_for('expenses'))
 
 @app.route('/expenses')
 @login_required
 def expenses():
-    return render_template('expenses.html', title='Expenses', message='Expenses page coming in next sprint')
+    user_expenses = Expense.query.filter_by(user_id=current_user.id).all()
+    return render_template('expenses.html', expenses=user_expenses, title='Expenses')
 
 @app.route('/budget')
 @login_required
 def budget():
-    return render_template('placeholder.html', title='Budget', message='Budget page coming in next sprint')
+    user_budgets = Budget.query.filter_by(user_id=current_user.id).all()
+    return render_template('budget.html', title='Budget')
 
 @app.route('/reports')
 @login_required

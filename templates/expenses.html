@@ -17,12 +17,13 @@
     </div>
 
     <!-- Expense Form -->
-    <form id="expense-form">
-        <input type="text" id="expense-name" placeholder="Expense Name" required>
-        <input type="number" id="expense-amount" placeholder="Amount" required>
-        <input type="text" id="expense-category" placeholder="Category" required>
+    <form id="expense-form" method="POST" action="{{ url_for('add_expense') }}">
+        <input type="text" id="expense_name" name="expense_name" placeholder="Expense Name" required>
+        <input type="number" id="expense_amount" name="expense_amount" placeholder="Amount" required>
+        <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
         <button type="submit">Add Expense</button>
     </form>
+    
 
     <!-- Expenses Table -->
     <div class="col-md-12 mt-4">
@@ -38,7 +39,20 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="expenses-table-body"></tbody>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.description }}</td>
+                                <td>${{ expense.amount }}</td>
+                                <td>{{ expense.category }}</td>
+                                <td>
+                                    <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>                    
                 </table>
             </div>
         </div>
@@ -54,58 +68,58 @@
         document.getElementById("expense-form").addEventListener("submit", addExpense);
     });
 
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    // let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
 
-    function addExpense(event) {
-        event.preventDefault();
+    // function addExpense(event) {
+    //     event.preventDefault();
 
-        const name = document.getElementById("expense-name").value.trim();
-        const amount = parseFloat(document.getElementById("expense-amount").value.trim());
-        const category = document.getElementById("expense-category").value.trim();
+    //     const name = document.getElementById("expense-name").value.trim();
+    //     const amount = parseFloat(document.getElementById("expense-amount").value.trim());
+    //     const category = document.getElementById("expense-category").value.trim();
 
-        if (!name || isNaN(amount) || !category) {
-            alert("Please enter valid details.");
-            return;
-        }
+    //     if (!name || isNaN(amount) || !category) {
+    //         alert("Please enter valid details.");
+    //         return;
+    //     }
 
-        const expense = { id: Date.now(), name, amount, category };
-        expenses.push(expense);
-        localStorage.setItem("expenses", JSON.stringify(expenses));
+    //     const expense = { id: Date.now(), name, amount, category };
+    //     expenses.push(expense);
+    //     localStorage.setItem("expenses", JSON.stringify(expenses));
 
-        appendExpenseToTable(expense);
-        updateChart();
+    //     appendExpenseToTable(expense);
+    //     updateChart();
 
-        document.getElementById("expense-form").reset();
-    }
+    //     document.getElementById("expense-form").reset();
+    // }
 
-    function loadExpenses() {
-        document.getElementById("expenses-table-body").innerHTML = "";
-        expenses.forEach(expense => appendExpenseToTable(expense));
-    }
+    // function loadExpenses() {
+    //     document.getElementById("expenses-table-body").innerHTML = "";
+    //     expenses.forEach(expense => appendExpenseToTable(expense));
+    // }
 
-    function appendExpenseToTable(expense) {
-        const tableBody = document.getElementById("expenses-table-body");
-        const newRow = document.createElement("tr");
+    // function appendExpenseToTable(expense) {
+    //     const tableBody = document.getElementById("expenses-table-body");
+    //     const newRow = document.createElement("tr");
 
-        newRow.innerHTML = `
-            <td>${expense.name}</td>
-            <td>$${expense.amount.toFixed(2)}</td>
-            <td>${expense.category}</td>
-            <td>
-                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
-            </td>
-        `;
+    //     newRow.innerHTML = `
+    //         <td>${expense.name}</td>
+    //         <td>$${expense.amount.toFixed(2)}</td>
+    //         <td>${expense.category}</td>
+    //         <td>
+    //             <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
+    //         </td>
+    //     `;
 
-        tableBody.appendChild(newRow);
-    }
+    //     tableBody.appendChild(newRow);
+    // }
 
-    function deleteExpense(id) {
-        expenses = expenses.filter(expense => expense.id !== id);
-        localStorage.setItem("expenses", JSON.stringify(expenses));
+    // function deleteExpense(id) {
+    //     expenses = expenses.filter(expense => expense.id !== id);
+    //     localStorage.setItem("expenses", JSON.stringify(expenses));
 
-        loadExpenses();
-        updateChart();
-    }
+    //     loadExpenses();
+    //     updateChart();
+    // }
 
     let expenseChart;
     function updateChart() {
