@@ -7,11 +7,13 @@
 
 <div class="row mt-4">
     <!-- Pie Chart Card -->
-    <div class="col-md-12 mb-4">
-        <div class="card">
+    <div class="col-md-12 mb-4 d-flex justify-content-center">
+        <div class="card" style="width: 450px;">
             <div class="card-body">
-                <h5 class="card-title">Expense Breakdown</h5>
-                <canvas id="expenseChart"></canvas>
+                <h5 class="card-title text-center">Expense Breakdown</h5>
+                <div class="chart-container" style="position: relative; width: 100%; height: 400px;">
+                    <canvas id="expenseChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
@@ -23,10 +25,17 @@
         <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
         <button type="submit">Add Expense</button>
     </form>
-    
+
+    <!-- Month Filter -->
+    <div class="form-group">
+        <label for="month-filter">Filter by Month:</label>
+        <select id="month-filter" class="form-control">
+            <option value="all">All Expenses</option>
+        </select>
+    </div>
 
     <!-- Expenses Table -->
-    <div class="col-md-12 mt-4">
+    <div class="col-md-12">
         <div class="card">
             <div class="card-body">
                 <h5 class="card-title">Expense List</h5>
@@ -36,6 +45,7 @@
                             <th>Expense</th>
                             <th>Amount</th>
                             <th>Category</th>
+                            <th>Date</th>
                             <th>Actions</th>
                         </tr>
                     </thead>
@@ -62,20 +72,31 @@
 <!-- JavaScript for Handling Expenses -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
+    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    let categoryUsage = JSON.parse(localStorage.getItem("categoryUsage")) || {};
+
     document.addEventListener("DOMContentLoaded", () => {
+        setDefaultDate();
         loadExpenses();
         updateChart();
+        updateCategorySuggestions();
+        updateMonthFilter();
         document.getElementById("expense-form").addEventListener("submit", addExpense);
+        document.getElementById("month-filter").addEventListener("change", filterExpenses);
     });
 
-    // let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    function setDefaultDate() {
+        const today = new Date().toISOString().split("T")[0]; // Get YYYY-MM-DD format
+        document.getElementById("expense-date").value = today;
+    }
 
     // function addExpense(event) {
     //     event.preventDefault();
 
-    //     const name = document.getElementById("expense-name").value.trim();
-    //     const amount = parseFloat(document.getElementById("expense-amount").value.trim());
-    //     const category = document.getElementById("expense-category").value.trim();
+        // const name = document.getElementById("expense-name").value.trim();
+        // const amount = parseFloat(document.getElementById("expense-amount").value.trim());
+        // const category = document.getElementById("expense-category").value.trim();
+        // const date = document.getElementById("expense-date").value;
 
     //     if (!name || isNaN(amount) || !category) {
     //         alert("Please enter valid details.");
@@ -86,10 +107,16 @@
     //     expenses.push(expense);
     //     localStorage.setItem("expenses", JSON.stringify(expenses));
 
-    //     appendExpenseToTable(expense);
-    //     updateChart();
+        // Update category usage
+        categoryUsage[category] = (categoryUsage[category] || 0) + 1;
+        updateCategorySuggestions();
+        updateMonthFilter();
+
+        loadExpenses();
+        updateChart();
 
     //     document.getElementById("expense-form").reset();
+    //     setDefaultDate(); // Reset the date to today's date after form submission
     // }
 
     // function loadExpenses() {
@@ -105,6 +132,7 @@
     //         <td>${expense.name}</td>
     //         <td>$${expense.amount.toFixed(2)}</td>
     //         <td>${expense.category}</td>
+    //         <td>${expense.date}</td>
     //         <td>
     //             <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
     //         </td>
@@ -113,13 +141,59 @@
     //     tableBody.appendChild(newRow);
     // }
 
-    // function deleteExpense(id) {
-    //     expenses = expenses.filter(expense => expense.id !== id);
-    //     localStorage.setItem("expenses", JSON.stringify(expenses));
+    function deleteExpense(id) {
+        expenses = expenses.filter(expense => expense.id !== id);
+        localStorage.setItem("expenses", JSON.stringify(expenses));
 
-    //     loadExpenses();
-    //     updateChart();
-    // }
+        loadExpenses();
+        updateChart();
+        updateMonthFilter();
+    }
+
+    function updateCategorySuggestions() {
+        const categoryList = document.getElementById("category-list");
+        categoryList.innerHTML = "";  // Clear existing suggestions
+
+        // Sort categories by usage and keep the top 5
+        const sortedCategories = Object.entries(categoryUsage)
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(entry => entry[0]);
+
+        localStorage.setItem("categoryUsage", JSON.stringify(categoryUsage));
+
+        sortedCategories.forEach(category => {
+            const option = document.createElement("option");
+            option.value = category;
+            categoryList.appendChild(option);
+        });
+    }
+
+    function updateMonthFilter() {
+        const monthFilter = document.getElementById("month-filter");
+        monthFilter.innerHTML = '<option value="all">All Expenses</option>';
+
+        const uniqueMonths = new Set(expenses.map(expense => expense.date.substring(0, 7))); // YYYY-MM
+
+        [...uniqueMonths].sort().forEach(month => {
+            const option = document.createElement("option");
+            option.value = month;
+            const [year, monthNum] = month.split("-");
+            const optionText = new Date(year, monthNum - 1).toLocaleString("default", { month: "long", year: "numeric" });
+            option.textContent = optionText;
+
+            monthFilter.appendChild(option);
+        });
+    }
+
+    function filterExpenses() {
+        const selectedMonth = document.getElementById("month-filter").value;
+        document.getElementById("expenses-table-body").innerHTML = "";
+
+        expenses
+            .filter(expense => selectedMonth === "all" || expense.date.startsWith(selectedMonth))
+            .forEach(expense => appendExpenseToTable(expense));
+    }
 
     let expenseChart;
     function updateChart() {
@@ -142,16 +216,19 @@
             data: {
                 labels: labels,
                 datasets: [{
-                    label: 'Total Spending',
                     data: data,
                     backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff'],
                     hoverOffset: 4
                 }]
             },
             options: {
-                responsive: true
+                responsive: true,
+                maintainAspectRatio: false,
+                layout: { padding: { left: 10, right: 10, top: 10, bottom: 10 } },
+                plugins: { legend: { display: true, position: 'bottom' } }
             }
         });
     }
 </script>
 {% endblock %}
+
