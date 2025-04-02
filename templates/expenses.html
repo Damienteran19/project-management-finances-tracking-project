@@ -23,6 +23,7 @@
         <input type="text" id="expense_name" name="expense_name" placeholder="Expense Name" required>
         <input type="number" id="expense_amount" name="expense_amount" placeholder="Amount" required>
         <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
+        <input type="date" id="expense_date" name="expense_date" required>
         <button type="submit">Add Expense</button>
     </form>
 
@@ -55,6 +56,7 @@
                                 <td>{{ expense.description }}</td>
                                 <td>${{ expense.amount }}</td>
                                 <td>{{ expense.category }}</td>
+                                <td>{{ expense.date }}</td>
                                 <td>
                                     <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST">
                                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>

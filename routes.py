@@ -3,6 +3,7 @@ from flask_login import login_user, logout_user, login_required, current_user
 from app import app, db
 from models import User, Expense, Budget
 import re
+from datetime import datetime
 
 @app.route('/')
 def index():
@@ -89,23 +90,30 @@ def add_expense():
     amount = request.form.get('expense_amount')
     description = request.form.get('expense_name')
     category = request.form.get('expense_category')
-
+    date_str = request.form.get('expense_date')
 
     if not amount or not description or not category:
         flash("All fields are required", "danger")
+        return redirect(url_for('expenses'))
+
+ # Convert the date string to a Python date object
+    try:
+        date = datetime.strptime(date_str, "%Y-%m-%d").date()
+    except ValueError:
+        flash("Invalid date format", "danger")
         return redirect(url_for('expenses'))
 
     new_expense = Expense(
         amount=float(amount),
         description=description,
         category=category,
+        date=date,
         user_id=current_user.id
     )
     db.session.add(new_expense)
     db.session.commit()
 
     # flash("Expense added successfully!", "success")
-    # return redirect(url_for('expenses'))
     return redirect(url_for('expenses'))
 
 @app.route('/delete_expense/<int:expense_id>', methods=['POST'])
