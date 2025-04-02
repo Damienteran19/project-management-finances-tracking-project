@@ -34,7 +34,14 @@
             <input type="date" id="expense-date" class="form-control" required>
         </div>
         <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
+    <form id="expense-form" method="POST" action="{{ url_for('add_expense') }}">
+        <input type="text" id="expense_name" name="expense_name" placeholder="Expense Name" required>
+        <input type="number" id="expense_amount" name="expense_amount" placeholder="Amount" required>
+        <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
+        <input type="date" id="expense_date" name="expense_date" required>  <!-- Added this line -->
+        <button type="submit">Add Expense</button>
     </form>
+    
 
     <!-- Month Filter -->
     <div class="form-group">
@@ -60,6 +67,21 @@
                         </tr>
                     </thead>
                     <tbody id="expenses-table-body"></tbody>
+                    <tbody>
+                        {% for expense in expenses %}
+                            <tr>
+                                <td>{{ expense.description }}</td>
+                                <td>${{ expense.amount }}</td>
+                                <td>{{ expense.category }}</td>
+                                <td>{{ expense.date }}</td> <!-- Ensure the date is properly displayed -->
+                                <td>
+                                    <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST">
+                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>                                      
                 </table>
             </div>
         </div>
