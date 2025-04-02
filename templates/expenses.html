@@ -19,29 +19,12 @@
     </div>
 
     <!-- Expense Form -->
-    <form id="expense-form" class="mb-4">
-        <div class="form-group">
-            <input type="text" id="expense-name" class="form-control" placeholder="Expense Name" required>
-        </div>
-        <div class="form-group">
-            <input type="number" id="expense-amount" class="form-control" placeholder="Amount" required>
-        </div>
-        <div class="form-group">
-            <input type="text" id="expense-category" class="form-control" placeholder="Category" list="category-list" required>
-            <datalist id="category-list"></datalist>
-        </div>
-        <div class="form-group">
-            <input type="date" id="expense-date" class="form-control" required>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
     <form id="expense-form" method="POST" action="{{ url_for('add_expense') }}">
         <input type="text" id="expense_name" name="expense_name" placeholder="Expense Name" required>
         <input type="number" id="expense_amount" name="expense_amount" placeholder="Amount" required>
         <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
-        <input type="date" id="expense_date" name="expense_date" required>  <!-- Added this line -->
         <button type="submit">Add Expense</button>
     </form>
-    
 
     <!-- Month Filter -->
     <div class="form-group">
@@ -66,14 +49,12 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="expenses-table-body"></tbody>
                     <tbody>
                         {% for expense in expenses %}
                             <tr>
                                 <td>{{ expense.description }}</td>
                                 <td>${{ expense.amount }}</td>
                                 <td>{{ expense.category }}</td>
-                                <td>{{ expense.date }}</td> <!-- Ensure the date is properly displayed -->
                                 <td>
                                     <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST">
                                         <button type="submit" class="btn btn-danger btn-sm">Delete</button>
@@ -81,7 +62,7 @@
                                 </td>
                             </tr>
                         {% endfor %}
-                    </tbody>                                      
+                    </tbody>                    
                 </table>
             </div>
         </div>
@@ -109,22 +90,22 @@
         document.getElementById("expense-date").value = today;
     }
 
-    function addExpense(event) {
-        event.preventDefault();
+    // function addExpense(event) {
+    //     event.preventDefault();
 
-        const name = document.getElementById("expense-name").value.trim();
-        const amount = parseFloat(document.getElementById("expense-amount").value.trim());
-        const category = document.getElementById("expense-category").value.trim();
-        const date = document.getElementById("expense-date").value;
+        // const name = document.getElementById("expense-name").value.trim();
+        // const amount = parseFloat(document.getElementById("expense-amount").value.trim());
+        // const category = document.getElementById("expense-category").value.trim();
+        // const date = document.getElementById("expense-date").value;
 
-        if (!name || isNaN(amount) || !category || !date) {
-            alert("Please enter valid details.");
-            return;
-        }
+    //     if (!name || isNaN(amount) || !category) {
+    //         alert("Please enter valid details.");
+    //         return;
+    //     }
 
-        const expense = { id: Date.now(), name, amount, category, date };
-        expenses.push(expense);
-        localStorage.setItem("expenses", JSON.stringify(expenses));
+    //     const expense = { id: Date.now(), name, amount, category };
+    //     expenses.push(expense);
+    //     localStorage.setItem("expenses", JSON.stringify(expenses));
 
         // Update category usage
         categoryUsage[category] = (categoryUsage[category] || 0) + 1;
@@ -134,32 +115,31 @@
         loadExpenses();
         updateChart();
 
-        document.getElementById("expense-form").reset();
-        setDefaultDate(); // Reset the date to today's date after form submission
-    }
+    //     document.getElementById("expense-form").reset();
+    //     setDefaultDate(); // Reset the date to today's date after form submission
+    // }
 
-    function loadExpenses() {
-        document.getElementById("expenses-table-body").innerHTML = "";
-        expenses.forEach(expense => appendExpenseToTable(expense));
-        updateMonthFilter();
-    }
+    // function loadExpenses() {
+    //     document.getElementById("expenses-table-body").innerHTML = "";
+    //     expenses.forEach(expense => appendExpenseToTable(expense));
+    // }
 
-    function appendExpenseToTable(expense) {
-        const tableBody = document.getElementById("expenses-table-body");
-        const newRow = document.createElement("tr");
+    // function appendExpenseToTable(expense) {
+    //     const tableBody = document.getElementById("expenses-table-body");
+    //     const newRow = document.createElement("tr");
 
-        newRow.innerHTML = `
-            <td>${expense.name}</td>
-            <td>$${expense.amount.toFixed(2)}</td>
-            <td>${expense.category}</td>
-            <td>${expense.date}</td>
-            <td>
-                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
-            </td>
-        `;
+    //     newRow.innerHTML = `
+    //         <td>${expense.name}</td>
+    //         <td>$${expense.amount.toFixed(2)}</td>
+    //         <td>${expense.category}</td>
+    //         <td>${expense.date}</td>
+    //         <td>
+    //             <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
+    //         </td>
+    //     `;
 
-        tableBody.appendChild(newRow);
-    }
+    //     tableBody.appendChild(newRow);
+    // }
 
     function deleteExpense(id) {
         expenses = expenses.filter(expense => expense.id !== id);
