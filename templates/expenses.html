@@ -36,8 +36,15 @@
         <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
     </form>
 
-    <!-- Filter Button -->
-    <button class="btn btn-secondary" id="filter-btn" style="width: 150px; float: left;" data-bs-toggle="modal" data-bs-target="#filterModal">Filter Expenses</button>
+    <!-- Filter Button + Search Bar-->
+    <div class="row mt-4">
+        <div class="col-md-6 mb-3">
+            <input type="text" id="search-input" width="200px" class="form-control" placeholder="Search Expenses   ||   Press Enter">
+        </div>
+        <div class="col-md-6 mb-3">
+            <button class="btn btn-secondary" id="filter-btn" style="width: 150px; float: right;" data-bs-toggle="modal" data-bs-target="#filterModal">Filter Expenses</button>
+        </div>
+    </div>
 
     <!-- Expenses Table -->
     <div class="col-md-12">
@@ -112,6 +119,7 @@
         document.getElementById("expense-form").addEventListener("submit", addExpense);
         document.getElementById("apply-filters").addEventListener("click", applyFilters);
         document.getElementById("clear-filters").addEventListener("click", clearFilters);
+        document.getElementById("search-input").addEventListener("keydown", handleSearchInputKeyDown);
     });
 
     function loadExpenses() {
@@ -205,6 +213,28 @@
             type: 'pie',
             data: chartData
         });
+    }
+
+    function performSearch() {
+        const searchQuery = document.getElementById("search-input").value.trim().toLowerCase();
+        let filteredExpenses;
+
+        if (searchQuery) {
+            filteredExpenses = originalExpenses.filter(expense => {
+                return expense.name.toLowerCase().includes(searchQuery); // Only search by name
+            });
+        } else {
+            filteredExpenses = [...originalExpenses];
+        }
+
+        expenses = filteredExpenses;
+        loadExpenses();
+    }
+
+    function handleSearchInputKeyDown(event) {
+        if (event.key === "Enter") {
+            performSearch();
+        }
     }
 
     function applyFilters() {
