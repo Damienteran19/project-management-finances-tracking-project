@@ -19,21 +19,25 @@
     </div>
 
     <!-- Expense Form -->
-    <form id="expense-form" method="POST" action="{{ url_for('add_expense') }}">
-        <input type="text" id="expense_name" name="expense_name" placeholder="Expense Name" required>
-        <input type="number" id="expense_amount" name="expense_amount" placeholder="Amount" required>
-        <input type="text" id="expense_category" name="expense_category" placeholder="Category" required>
-        <input type="date" id="expense_date" name="expense_date" required>
-        <button type="submit">Add Expense</button>
+    <form id="expense-form" class="mb-4">
+        <div class="form-group">
+            <input type="text" id="expense-name" class="form-control" placeholder="Expense Name" required>
+        </div>
+        <div class="form-group">
+            <input type="number" id="expense-amount" class="form-control" placeholder="Amount" required>
+        </div>
+        <div class="form-group">
+            <input type="text" id="expense-category" class="form-control" placeholder="Category" list="category-list" required>
+            <datalist id="category-list"></datalist>
+        </div>
+        <div class="form-group">
+            <input type="date" id="expense-date" class="form-control" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Add Expense</button>
     </form>
 
-    <!-- Month Filter -->
-    <div class="form-group">
-        <label for="month-filter">Filter by Month:</label>
-        <select id="month-filter" class="form-control">
-            <option value="all">All Expenses</option>
-        </select>
-    </div>
+    <!-- Filter Button -->
+    <button class="btn btn-secondary" id="filter-btn" style="width: 150px; float: left;" data-bs-toggle="modal" data-bs-target="#filterModal">Filter Expenses</button>
 
     <!-- Expenses Table -->
     <div class="col-md-12">
@@ -50,22 +54,42 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
-                        {% for expense in expenses %}
-                            <tr>
-                                <td>{{ expense.description }}</td>
-                                <td>${{ expense.amount }}</td>
-                                <td>{{ expense.category }}</td>
-                                <td>{{ expense.date }}</td>
-                                <td>
-                                    <form action="{{ url_for('delete_expense', expense_id=expense.id) }}" method="POST">
-                                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                                    </form>
-                                </td>
-                            </tr>
-                        {% endfor %}
-                    </tbody>                    
+                    <tbody id="expenses-table-body"></tbody>
                 </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Modal -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="filterModalLabel">Filter Expenses</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="price-min">Price Range</label>
+                    <input type="number" id="price-min" class="form-control" placeholder="Min Price">
+                    <input type="number" id="price-max" class="form-control mt-2" placeholder="Max Price">
+                </div>
+                <div class="form-group mt-3">
+                    <label for="start-date">Start Date</label>
+                    <input type="date" id="start-date" class="form-control">
+                    <label for="end-date" class="mt-2">End Date</label>
+                    <input type="date" id="end-date" class="form-control">
+                </div>
+                <div class="form-group mt-3">
+                    <label for="category-filter">Category</label>
+                    <input type="text" id="category-filter" class="form-control" placeholder="Enter category">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-primary" id="apply-filters">Apply Filters</button>
+                <button type="button" class="btn btn-danger" id="clear-filters">Clear Filters</button>
             </div>
         </div>
     </div>
@@ -75,162 +99,152 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
     let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
+    let originalExpenses = [...expenses]; // Store a copy for clearing filters
     let categoryUsage = JSON.parse(localStorage.getItem("categoryUsage")) || {};
 
+    let expenseChart;
+
     document.addEventListener("DOMContentLoaded", () => {
-        setDefaultDate();
         loadExpenses();
-        updateChart();
         updateCategorySuggestions();
-        updateMonthFilter();
+        updateChart();
+
         document.getElementById("expense-form").addEventListener("submit", addExpense);
-        document.getElementById("month-filter").addEventListener("change", filterExpenses);
+        document.getElementById("apply-filters").addEventListener("click", applyFilters);
+        document.getElementById("clear-filters").addEventListener("click", clearFilters);
     });
 
-    function setDefaultDate() {
-        const today = new Date().toISOString().split("T")[0]; // Get YYYY-MM-DD format
-        document.getElementById("expense-date").value = today;
+    function loadExpenses() {
+        document.getElementById("expenses-table-body").innerHTML = "";
+        expenses.forEach(expense => appendExpenseToTable(expense));
+        updateCategorySuggestions();
+        updateChart();
     }
 
-    // function addExpense(event) {
-    //     event.preventDefault();
+    function appendExpenseToTable(expense) {
+        const tableBody = document.getElementById("expenses-table-body");
+        const newRow = document.createElement("tr");
 
-        // const name = document.getElementById("expense-name").value.trim();
-        // const amount = parseFloat(document.getElementById("expense-amount").value.trim());
-        // const category = document.getElementById("expense-category").value.trim();
-        // const date = document.getElementById("expense-date").value;
+        newRow.innerHTML = `
+            <td>${expense.name}</td>
+            <td>$${expense.amount.toFixed(2)}</td>
+            <td>${expense.category}</td>
+            <td>${expense.date}</td>
+            <td>
+                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
+            </td>
+        `;
 
-    //     if (!name || isNaN(amount) || !category) {
-    //         alert("Please enter valid details.");
-    //         return;
-    //     }
-
-    //     const expense = { id: Date.now(), name, amount, category };
-    //     expenses.push(expense);
-    //     localStorage.setItem("expenses", JSON.stringify(expenses));
-
-        // Update category usage
-        categoryUsage[category] = (categoryUsage[category] || 0) + 1;
-        updateCategorySuggestions();
-        updateMonthFilter();
-
-        loadExpenses();
-        updateChart();
-
-    //     document.getElementById("expense-form").reset();
-    //     setDefaultDate(); // Reset the date to today's date after form submission
-    // }
-
-    // function loadExpenses() {
-    //     document.getElementById("expenses-table-body").innerHTML = "";
-    //     expenses.forEach(expense => appendExpenseToTable(expense));
-    // }
-
-    // function appendExpenseToTable(expense) {
-    //     const tableBody = document.getElementById("expenses-table-body");
-    //     const newRow = document.createElement("tr");
-
-    //     newRow.innerHTML = `
-    //         <td>${expense.name}</td>
-    //         <td>$${expense.amount.toFixed(2)}</td>
-    //         <td>${expense.category}</td>
-    //         <td>${expense.date}</td>
-    //         <td>
-    //             <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
-    //         </td>
-    //     `;
-
-    //     tableBody.appendChild(newRow);
-    // }
+        tableBody.appendChild(newRow);
+    }
 
     function deleteExpense(id) {
         expenses = expenses.filter(expense => expense.id !== id);
+        originalExpenses = [...expenses]; // Update original expenses
         localStorage.setItem("expenses", JSON.stringify(expenses));
-
         loadExpenses();
         updateChart();
-        updateMonthFilter();
+    }
+
+    function addExpense(event) {
+        event.preventDefault();
+
+        const name = document.getElementById("expense-name").value.trim();
+        const amount = parseFloat(document.getElementById("expense-amount").value.trim());
+        const category = document.getElementById("expense-category").value.trim();
+        const date = document.getElementById("expense-date").value;
+
+        if (!name || isNaN(amount) || !category || !date) {
+            alert("Please enter valid details.");
+            return;
+        }
+
+        const expense = { id: Date.now(), name, amount, category, date };
+        expenses.push(expense);
+        originalExpenses = [...expenses]; // Update original expenses
+        localStorage.setItem("expenses", JSON.stringify(expenses));
+        loadExpenses();
+        updateChart();
+
+        document.getElementById("expense-form").reset();
+        document.getElementById("expense-date").value = new Date().toISOString().split("T")[0];
     }
 
     function updateCategorySuggestions() {
-        const categoryList = document.getElementById("category-list");
-        categoryList.innerHTML = "";  // Clear existing suggestions
+        const categoryList = document.getElementById("category-filter");
+        categoryList.innerHTML = '';
 
-        // Sort categories by usage and keep the top 5
-        const sortedCategories = Object.entries(categoryUsage)
-            .sort((a, b) => b[1] - a[1])
-            .slice(0, 5)
-            .map(entry => entry[0]);
-
-        localStorage.setItem("categoryUsage", JSON.stringify(categoryUsage));
-
-        sortedCategories.forEach(category => {
+        const categories = [...new Set(expenses.map(expense => expense.category))];
+        categories.forEach(category => {
             const option = document.createElement("option");
             option.value = category;
             categoryList.appendChild(option);
         });
     }
 
-    function updateMonthFilter() {
-        const monthFilter = document.getElementById("month-filter");
-        monthFilter.innerHTML = '<option value="all">All Expenses</option>';
-
-        const uniqueMonths = new Set(expenses.map(expense => expense.date.substring(0, 7))); // YYYY-MM
-
-        [...uniqueMonths].sort().forEach(month => {
-            const option = document.createElement("option");
-            option.value = month;
-            const [year, monthNum] = month.split("-");
-            const optionText = new Date(year, monthNum - 1).toLocaleString("default", { month: "long", year: "numeric" });
-            option.textContent = optionText;
-
-            monthFilter.appendChild(option);
-        });
-    }
-
-    function filterExpenses() {
-        const selectedMonth = document.getElementById("month-filter").value;
-        document.getElementById("expenses-table-body").innerHTML = "";
-
-        expenses
-            .filter(expense => selectedMonth === "all" || expense.date.startsWith(selectedMonth))
-            .forEach(expense => appendExpenseToTable(expense));
-    }
-
-    let expenseChart;
     function updateChart() {
-        const ctx = document.getElementById("expenseChart").getContext("2d");
-
-        let categoryTotals = {};
-        expenses.forEach(expense => {
-            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
-        });
-
-        const labels = Object.keys(categoryTotals);
-        const data = Object.values(categoryTotals);
-
         if (expenseChart) {
             expenseChart.destroy();
         }
 
+        const categoryTotals = {};
+        expenses.forEach(expense => {
+            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
+        });
+
+        const chartData = {
+            labels: Object.keys(categoryTotals),
+            datasets: [{
+                data: Object.values(categoryTotals),
+                backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#FF9F40"]
+            }]
+        };
+
+        const ctx = document.getElementById('expenseChart').getContext('2d');
         expenseChart = new Chart(ctx, {
             type: 'pie',
-            data: {
-                labels: labels,
-                datasets: [{
-                    data: data,
-                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff'],
-                    hoverOffset: 4
-                }]
-            },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                layout: { padding: { left: 10, right: 10, top: 10, bottom: 10 } },
-                plugins: { legend: { display: true, position: 'bottom' } }
-            }
+            data: chartData
         });
     }
+
+    function applyFilters() {
+        const priceMin = parseFloat(document.getElementById("price-min").value) || 0;
+        const priceMax = parseFloat(document.getElementById("price-max").value) || Infinity;
+        const startDate = document.getElementById("start-date").value;
+        const endDate = document.getElementById("end-date").value;
+        const categoryInput = document.getElementById("category-filter").value.trim().toLowerCase();
+
+        // Filter the expenses array
+        expenses = originalExpenses.filter(expense => {
+            const price = expense.amount;
+            const category = expense.category.toLowerCase();
+            const date = expense.date;
+
+            const matchesPrice = price >= priceMin && price <= priceMax;
+            const matchesCategory = categoryInput === "" || category === categoryInput;
+            const matchesStartDate = startDate === "" || date >= startDate;
+            const matchesEndDate = endDate === "" || date <= endDate;
+
+            return matchesPrice && matchesCategory && matchesStartDate && matchesEndDate;
+        });
+
+        loadExpenses();
+        $('#filterModal').modal('hide');
+    }
+
+    function clearFilters() {
+        document.getElementById("price-min").value = '';
+        document.getElementById("price-max").value = '';
+        document.getElementById("start-date").value = '';
+        document.getElementById("end-date").value = '';
+        document.getElementById("category-filter").value = '';
+
+        expenses = [...originalExpenses]; // Restore original expenses
+        loadExpenses();
+        $('#filterModal').modal('hide');
+    }
 </script>
+
 {% endblock %}
+
 
