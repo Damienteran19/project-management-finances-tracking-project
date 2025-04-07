@@ -82,7 +82,44 @@ def logout():
 @login_required
 def dashboard():
     user_expenses = Expense.query.filter_by(user_id=current_user.id).all()
-    return render_template('dashboard.html', expenses=user_expenses)
+    user_budgets = Budget.query.filter_by(user_id=current_user.id).all()
+
+    # Total expenses
+    total_expenses = sum(exp.amount for exp in user_expenses)
+
+    # Group expenses by category
+    expenses_by_category = {}
+    for exp in user_expenses:
+        expenses_by_category.setdefault(exp.category, 0)
+        expenses_by_category[exp.category] += exp.amount
+
+    # Recent 5 expenses
+    recent_expenses = sorted(user_expenses, key=lambda x: x.date, reverse=True)[:5]
+
+    # Budget usage breakdown
+    budgets_data = []
+    for budget in user_budgets:
+        spent = expenses_by_category.get(budget.category, 0)
+        remaining = budget.amount - spent
+        budgets_data.append({
+            "category": budget.category,
+            "amount": budget.amount,
+            "spent": spent,
+            "remaining": remaining
+        })
+
+    # Total budget (for progress bar)
+    total_budget = sum(b.amount for b in user_budgets)
+
+    return render_template(
+        "dashboard.html",
+        total_expenses=total_expenses,
+        expenses_by_category=expenses_by_category,
+        recent_expenses=recent_expenses,
+        budgets_data=budgets_data,
+        total_budget=total_budget
+    )
+
 
 @app.route('/add_expense', methods=['POST'])
 @login_required

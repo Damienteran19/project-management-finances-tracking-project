@@ -13,7 +13,7 @@ logging.basicConfig(level=logging.DEBUG)
 app = Flask(__name__)
 
 # Database configuration
-app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://postgres:password0306@localhost:5432/expenses_test"
+app.config["SQLALCHEMY_DATABASE_URI"] = "postgresql://postgres:Majoie@localhost:5432/expenses_test"
 app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {
     "pool_recycle": 300,
     "pool_pre_ping": True,
