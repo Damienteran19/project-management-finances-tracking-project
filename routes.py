@@ -183,3 +183,20 @@ def budget():
 @login_required
 def reports():
     return render_template('reports.html', title='Reports', message='Reports page coming in next sprint')
+
+@app.route('/add_budget', methods=['POST'])
+@login_required
+def add_budget():
+    category = request.form.get('category')
+    amount = request.form.get('amount')
+
+    if not category or not amount:
+        flash('All fields are required.', 'danger')
+        return redirect(url_for('budget'))
+
+    budget = Budget(category=category, amount=float(amount), user_id=current_user.id)
+    db.session.add(budget)
+    db.session.commit()
+    flash('Budget added successfully!', 'success')
+    return redirect(url_for('budget'))
+
