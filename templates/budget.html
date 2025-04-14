@@ -18,15 +18,15 @@
                 <thead>
                     <tr>
                         <th>Category</th>
-                        <th>Amount</th>
+                        <th>total_Amount</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for budget in budgets %}
+                    {% for user_budgets in budget %}
                     <tr>
                         <td>{{ budget.category }}</td>
-                        <td>${{ "%.2f"|format(budget.amount) }}</td>
+                        <td>${{ "%.2f"|format(budget.total_amount) }}</td>
                         <td>
                             <button class="btn btn-sm btn-outline-primary" onclick="editBudget('{{ budget.id }}', '{{ budget.category }}', '{{ budget.amount }}')" data-bs-toggle="modal" data-bs-target="#editBudgetModal">
                                 Edit
@@ -65,10 +65,10 @@
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label for="amount" class="form-label">Amount</label>
+                        <label for="total_amount" class="form-label">Amount</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" class="form-control" id="amount" name="amount" step="0.01" required>
+                            <input type="number" class="form-control" id="total_amount" name="total_amount" step="0.01" required >
                         </div>
                     </div>
                 </div>
@@ -106,7 +106,7 @@
                         <label for="editAmount" class="form-label">Amount</label>
                         <div class="input-group">
                             <span class="input-group-text">$</span>
-                            <input type="number" class="form-control" id="editAmount" name="amount" step="0.01" required>
+                            <input type="number" class="form-control" id="editAmount" name="total_amount" step="0.01" required>
                         </div>
                     </div>
                 </div>
@@ -144,11 +144,11 @@
 
 {% block scripts %}
 <script>
-function editBudget(id, category, amount) {
+function editBudget(id, category, total_amount) {
     const form = document.getElementById('editBudgetForm');
     form.action = `/budgets/edit/${id}`;
     document.getElementById('editCategory').value = category;
-    document.getElementById('editAmount').value = amount;
+    document.getElementById('editAmount').value = total_amount;
 }
 
 function deleteBudget(id) {

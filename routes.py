@@ -100,16 +100,16 @@ def dashboard():
     budgets_data = []
     for budget in user_budgets:
         spent = expenses_by_category.get(budget.category, 0)
-        remaining = budget.amount - spent
+        remaining = budget.total_amount - spent
         budgets_data.append({
             "category": budget.category,
-            "amount": budget.amount,
+            "amount": budget.total_amount,
             "spent": spent,
             "remaining": remaining
         })
 
     # Total budget (for progress bar)
-    total_budget = sum(b.amount for b in user_budgets)
+    total_budget = sum(b.total_amount for b in user_budgets)
 
     return render_template(
         "dashboard.html",
@@ -177,7 +177,7 @@ def expenses():
 @login_required
 def budget():
     user_budgets = Budget.query.filter_by(user_id=current_user.id).all()
-    return render_template('budget.html', title='Budget')
+    return render_template('budget.html', title='Budgets')
 
 @app.route('/reports')
 @login_required
@@ -188,13 +188,13 @@ def reports():
 @login_required
 def add_budget():
     category = request.form.get('category')
-    amount = request.form.get('amount')
+    total_amount = request.form.get('total_amount')
 
-    if not category or not amount:
+    if not category or not total_amount:
         flash('All fields are required.', 'danger')
         return redirect(url_for('budget'))
 
-    budget = Budget(category=category, amount=float(amount), user_id=current_user.id)
+    budget = Budget(category=category, total_amount=float(total_amount), user_id=current_user.id)
     db.session.add(budget)
     db.session.commit()
     flash('Budget added successfully!', 'success')
