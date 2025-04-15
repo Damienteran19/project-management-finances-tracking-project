@@ -42,7 +42,9 @@
             <input type="text" id="search-input" width="200px" class="form-control" placeholder="Search Expenses   ||   Press Enter">
         </div>
         <div class="col-md-6 mb-3">
-            <button class="btn btn-secondary" id="filter-btn" style="width: 150px; float: right;" data-bs-toggle="modal" data-bs-target="#filterModal">Filter Expenses</button>
+            <button class="btn btn-secondary" id="filter-btn" style="width: 150px; float: right;" data-bs-toggle="modal" data-bs-target="#filterModal">
+                <i class="bi bi-funnel-fill"></i> Filter
+            </button>
         </div>
     </div>
 
@@ -139,7 +141,9 @@
             <td>${expense.category}</td>
             <td>${expense.date}</td>
             <td>
-                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">Delete</button>
+                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">
+                    <i class="bi bi-trash-fill"></i>
+                </button>
             </td>
         `;
 
