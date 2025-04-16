@@ -63,7 +63,21 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody id="expenses-table-body"></tbody>
+                    <tbody>
+                        {% for expense in expenses %}
+                        <tr>
+                            <td>{{ expense.description }}</td>
+                            <td>${{ expense.amount }}</td>
+                            <td>{{ expense.category }}</td>
+                            <td>{{ expense.date.strftime('%Y-%m-%d') }}</td>
+                            <td>
+                                <!-- Actions like Edit/Delete buttons if needed -->
+                                <button class="btn btn-danger btn-sm">Delete</button>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                    
                 </table>
             </div>
         </div>
@@ -124,7 +138,11 @@
         document.getElementById("search-input").addEventListener("keydown", handleSearchInputKeyDown);
     });
 
-    function loadExpenses() {
+    async function loadExpenses() {
+        const response = await fetch('/expenses');
+        expenses = await response.json();
+        originalExpenses = [...expenses];
+    
         document.getElementById("expenses-table-body").innerHTML = "";
         expenses.forEach(expense => appendExpenseToTable(expense));
         updateCategorySuggestions();
@@ -136,7 +154,7 @@
         const newRow = document.createElement("tr");
 
         newRow.innerHTML = `
-            <td>${expense.name}</td>
+            <td>${expense.description}</td>
             <td>$${expense.amount.toFixed(2)}</td>
             <td>${expense.category}</td>
             <td>${expense.date}</td>
@@ -150,37 +168,45 @@
         tableBody.appendChild(newRow);
     }
 
-    function deleteExpense(id) {
-        expenses = expenses.filter(expense => expense.id !== id);
-        originalExpenses = [...expenses]; // Update original expenses
-        localStorage.setItem("expenses", JSON.stringify(expenses));
-        loadExpenses();
-        updateChart();
+    async function deleteExpense(id) {
+        const response = await fetch(`/expenses/${id}`, { method: 'DELETE' });
+
+        if (response.ok) {
+            loadExpenses();
+        } else {
+            alert("Failed to delete expense.");
+        }
     }
 
-    function addExpense(event) {
+
+    async function addExpense(event) {
         event.preventDefault();
 
-        const name = document.getElementById("expense-name").value.trim();
+        const description = document.getElementById("expense-name").value.trim();
         const amount = parseFloat(document.getElementById("expense-amount").value.trim());
         const category = document.getElementById("expense-category").value.trim();
         const date = document.getElementById("expense-date").value;
 
-        if (!name || isNaN(amount) || !category || !date) {
+        if (!description || isNaN(amount) || !category || !date) {
             alert("Please enter valid details.");
             return;
         }
 
-        const expense = { id: Date.now(), name, amount, category, date };
-        expenses.push(expense);
-        originalExpenses = [...expenses]; // Update original expenses
-        localStorage.setItem("expenses", JSON.stringify(expenses));
-        loadExpenses();
-        updateChart();
+        const newExpense = { description, amount, category, date };
+        const response = await fetch('/add_expenses', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newExpense)
+        });
 
-        document.getElementById("expense-form").reset();
-        document.getElementById("expense-date").value = new Date().toISOString().split("T")[0];
+        if (response.ok) {
+            loadExpenses();
+            document.getElementById("expense-form").reset();
+        } else {
+            alert("Failed to add expense.");
+        }
     }
+
 
     function updateCategorySuggestions() {
         const categoryList = document.getElementById("category-filter");
@@ -200,7 +226,7 @@
         }
 
         const categoryTotals = {};
-        expenses.forEach(expense => {
+        expense.forEach(expense => {
             categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
         });
 
@@ -219,6 +245,8 @@
         });
     }
 
+    window.onload = updateChart;
+    
     function performSearch() {
         const searchQuery = document.getElementById("search-input").value.trim().toLowerCase();
         let filteredExpenses;
@@ -278,6 +306,7 @@
         $('#filterModal').modal('hide');
     }
 </script>
+
 
 {% endblock %}
 

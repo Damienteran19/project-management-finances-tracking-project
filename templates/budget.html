@@ -17,13 +17,13 @@
             <table class="table">
                 <thead>
                     <tr>
-                        <th>Category</th>
-                        <th>total_Amount</th>
+                        <th>category</th>
+                        <th>total_amount</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    {% for user_budgets in budget %}
+                    {% for budget in budget %}
                     <tr>
                         <td>{{ budget.category }}</td>
                         <td>${{ "%.2f"|format(budget.total_amount) }}</td>
@@ -156,4 +156,6 @@ function deleteBudget(id) {
     form.action = `/budgets/delete/${id}`;
 }
 </script>
+
+
 {% endblock %}

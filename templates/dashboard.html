@@ -152,8 +152,8 @@
 {% block scripts %}
 <script>
     // Pass data to JavaScript
-    window.expensesData = {{ expenses_by_category|tojson|safe }};
-    window.budgetsData = {{ budgets_data|tojson|safe }};
+    window.expensesData = "{{ expenses_by_category|tojson|safe }}";
+    window.budgetsData = "{{ budgets_data|tojson|safe }}";
 </script>
 {% endblock %}
 {% endblock %}

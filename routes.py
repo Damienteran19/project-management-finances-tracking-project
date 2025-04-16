@@ -4,6 +4,7 @@ from app import app, db
 from models import User, Expense, Budget
 import re
 from datetime import datetime
+from flask import jsonify
 
 @app.route('/')
 def index():
@@ -120,38 +121,23 @@ def dashboard():
         total_budget=total_budget
     )
 
-
-@app.route('/add_expense', methods=['POST'])
+@app.route('/add_expenses', methods=['GET', 'POST'])
 @login_required
 def add_expense():
-    amount = request.form.get('expense_amount')
-    description = request.form.get('expense_name')
-    category = request.form.get('expense_category')
-    date_str = request.form.get('expense_date')
-
-    if not amount or not description or not category:
-        flash("All fields are required", "danger")
+    if request.method == 'POST':
+        data = request.get_json()
+        expense = Expense(
+            user_id=current_user.id,
+            description=data['description'],
+            amount=float(data['amount']),
+            category=data['category'],
+            date=datetime.strptime(data['date'], '%Y-%m-%d')
+        )
+        db.session.add(expense)
+        db.session.commit()
+        #flash('Expense added successfully', 'success')
         return redirect(url_for('expenses'))
-
- # Convert the date string to a Python date object
-    try:
-        date = datetime.strptime(date_str, "%Y-%m-%d").date()
-    except ValueError:
-        flash("Invalid date format", "danger")
-        return redirect(url_for('expenses'))
-
-    new_expense = Expense(
-        amount=float(amount),
-        description=description,
-        category=category,
-        date=date,
-        user_id=current_user.id
-    )
-    db.session.add(new_expense)
-    db.session.commit()
-
-    # flash("Expense added successfully!", "success")
-    return redirect(url_for('expenses'))
+    return render_template('expenses.html')
 
 @app.route('/delete_expense/<int:expense_id>', methods=['POST'])
 @login_required
@@ -176,8 +162,8 @@ def expenses():
 @app.route('/budget')
 @login_required
 def budget():
-    user_budgets = Budget.query.filter_by(user_id=current_user.id).all()
-    return render_template('budget.html', title='Budgets')
+    budget = Budget.query.filter_by(user_id=current_user.id).all()
+    return render_template('budget.html', title='Budgets', budget=budget)
 
 @app.route('/reports')
 @login_required
