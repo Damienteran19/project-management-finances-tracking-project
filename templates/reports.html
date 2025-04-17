@@ -3,55 +3,74 @@
 {% block title %}Reports{% endblock %}
 
 {% block content %}
-<h2>Expense Analysis</h2>
+<div class="container-fluid">
+    <h2 class="mb-4">Expense Analysis</h2>
 
-<div class="row mt-4">
-    <!-- Spending Overview Pie Chart -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Spending Overview by Category</h5>
-                <canvas id="spendingCategoryChart"></canvas>
+    <div class="row mt-4">
+        <!-- Spending Overview Pie Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Spending Overview by Category</h5>
+                    <canvas id="spendingCategoryChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Monthly Spending Trends -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Monthly Spending Trends</h5>
+                    <canvas id="monthlyTrendChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Top 5 Expenses Bar Chart -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Top 5 Expenses</h5>
+                    <canvas id="topExpensesChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Category-wise Expense Proportion (Doughnut Chart) -->
+        <div class="col-md-6 mb-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title">Category-wise Expense Proportion</h5>
+                    <canvas id="categoryProportionChart"></canvas>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Total Expenses Histogram -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Total Expenses Distribution</h5>
-                <canvas id="expenseHistogram"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- Top 5 Expenses Bar Chart -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Top 5 Expenses</h5>
-                <canvas id="topExpensesChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- Monthly Spending Trends -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Monthly Spending Trends</h5>
-                <canvas id="monthlyTrendChart"></canvas>
-            </div>
-        </div>
-    </div>
-
-    <!-- Category-wise Expense Proportion (Doughnut Chart) -->
-    <div class="col-md-6 mb-4">
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Category-wise Expense Proportion</h5>
-                <canvas id="categoryProportionChart"></canvas>
+    <!-- Expense Breakdown Table -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="card-title mb-0">Expense Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-striped">
+                            <thead>
+                                <tr>
+                                    <th>Category</th>
+                                    <th>Total Amount</th>
+                                    <th>Percentage</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expense-breakdown-tbody">
+                                <!-- Filled by JavaScript -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -59,104 +78,75 @@
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    document.addEventListener("DOMContentLoaded", function () {
-        loadExpenseData();
+    let reportData = {};
+    let charts = {};
+
+    document.addEventListener("DOMContentLoaded", function() {
+        loadReportData();
     });
 
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
-
-    function loadExpenseData() {
-        if (expenses.length === 0) {
-            console.log("No expenses found.");
-            return;
+    // Fetch expense data from the server
+    async function loadReportData() {
+        try {
+            const response = await fetch('/api/reports');
+            if (!response.ok) {
+                throw new Error('Failed to fetch report data');
+            }
+            
+            reportData = await response.json();
+            console.log('Report data loaded:', reportData);
+            
+            // Initialize all charts with the fetched data
+            drawCategoryChart();
+            drawTopExpensesChart();
+            drawMonthlyTrendChart();
+            drawCategoryProportionChart();
+            updateExpenseBreakdownTable();
+            
+        } catch (error) {
+            console.error("Error loading report data:", error);
+            // Display a message to the user
+            document.querySelectorAll('.card-body').forEach(card => {
+                card.innerHTML = '<div class="alert alert-danger">Failed to load report data. Please try again later.</div>';
+            });
         }
-        drawCategoryChart();
-        drawExpenseHistogram();
-        drawTopExpensesChart();
-        drawMonthlyTrendChart();
-        drawCategoryProportionChart();
     }
 
     // Spending Overview by Category (Pie Chart)
     function drawCategoryChart() {
-        let ctx = document.getElementById("spendingCategoryChart").getContext("2d");
-        let categoryTotals = {};
-
-        expenses.forEach(expense => {
-            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
-        });
-
-        let labels = Object.keys(categoryTotals);
-        let data = Object.values(categoryTotals);
-
-        new Chart(ctx, {
+        if (!reportData.category_totals || Object.keys(reportData.category_totals).length === 0) {
+            document.getElementById("spendingCategoryChart").parentElement.innerHTML = 
+                '<div class="alert alert-info">No expense data available to generate this chart.</div>';
+            return;
+        }
+        
+        const ctx = document.getElementById("spendingCategoryChart").getContext("2d");
+        const labels = Object.keys(reportData.category_totals);
+        const data = Object.values(reportData.category_totals);
+        
+        charts.categoryChart = new Chart(ctx, {
             type: 'pie',
             data: {
                 labels: labels,
                 datasets: [{
                     data: data,
-                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff']
-                }]
-            },
-            options: {
-                responsive: true
-            }
-        });
-    }
-
-    // Expense Histogram
-    function drawExpenseHistogram() {
-        let ctx = document.getElementById("expenseHistogram").getContext("2d");
-        let amounts = expenses.map(expense => expense.amount);
-
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: amounts.map((_, i) => `Expense ${i + 1}`),
-                datasets: [{
-                    label: 'Expense Amount',
-                    data: amounts,
-                    backgroundColor: 'rgba(255, 99, 132, 0.6)',
-                    borderColor: 'rgba(255, 99, 132, 1)',
-                    borderWidth: 1
+                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff', '#ff9f40', '#c9cbcf']
                 }]
             },
             options: {
                 responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
-                    }
-                }
-            }
-        });
-    }
-
-    // Top 5 Expenses (Bar Chart)
-    function drawTopExpensesChart() {
-        let ctx = document.getElementById("topExpensesChart").getContext("2d");
-        let sortedExpenses = [...expenses].sort((a, b) => b.amount - a.amount).slice(0, 5);
-
-        let labels = sortedExpenses.map(expense => expense.name);
-        let data = sortedExpenses.map(expense => expense.amount);
-
-        new Chart(ctx, {
-            type: 'bar',
-            data: {
-                labels: labels,
-                datasets: [{
-                    label: 'Top Expenses',
-                    data: data,
-                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
-                    borderColor: 'rgba(54, 162, 235, 1)',
-                    borderWidth: 1
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true
+                plugins: {
+                    legend: {
+                        position: 'right',
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                return `${label}: $${value.toFixed(2)}`;
+                            }
+                        }
                     }
                 }
             }
@@ -165,19 +155,20 @@
 
     // Monthly Spending Trends (Line Chart)
     function drawMonthlyTrendChart() {
-        let ctx = document.getElementById("monthlyTrendChart").getContext("2d");
-        let monthlyTotals = {};
-
-        expenses.forEach(expense => {
-            let date = new Date(expense.id);
-            let month = `${date.getFullYear()}-${date.getMonth() + 1}`;
-            monthlyTotals[month] = (monthlyTotals[month] || 0) + expense.amount;
+        if (!reportData.monthly_totals || reportData.monthly_totals.length === 0) {
+            document.getElementById("monthlyTrendChart").parentElement.innerHTML = 
+                '<div class="alert alert-info">No expense data available to generate this chart.</div>';
+            return;
+        }
+        
+        const ctx = document.getElementById("monthlyTrendChart").getContext("2d");
+        const labels = reportData.monthly_totals.map(item => {
+            const [year, month] = item.month.split('-');
+            return `${year}-${month}`;
         });
-
-        let labels = Object.keys(monthlyTotals).sort();
-        let data = labels.map(month => monthlyTotals[month]);
-
-        new Chart(ctx, {
+        const data = reportData.monthly_totals.map(item => item.total);
+        
+        charts.monthlyChart = new Chart(ctx, {
             type: 'line',
             data: {
                 labels: labels,
@@ -185,14 +176,86 @@
                     label: 'Monthly Spending',
                     data: data,
                     borderColor: 'rgba(75, 192, 192, 1)',
-                    fill: false
+                    backgroundColor: 'rgba(75, 192, 192, 0.2)',
+                    tension: 0.1,
+                    fill: true
                 }]
             },
             options: {
                 responsive: true,
                 scales: {
                     y: {
-                        beginAtZero: true
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.dataset.label || '';
+                                const value = context.raw || 0;
+                                return `${label}: $${value.toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Top 5 Expenses (Bar Chart)
+    function drawTopExpensesChart() {
+        if (!reportData.top_expenses || reportData.top_expenses.length === 0) {
+            document.getElementById("topExpensesChart").parentElement.innerHTML = 
+                '<div class="alert alert-info">No expense data available to generate this chart.</div>';
+            return;
+        }
+        
+        const ctx = document.getElementById("topExpensesChart").getContext("2d");
+        const labels = reportData.top_expenses.map(expense => expense.description);
+        const data = reportData.top_expenses.map(expense => expense.amount);
+        
+        charts.topExpensesChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Amount',
+                    data: data,
+                    backgroundColor: 'rgba(54, 162, 235, 0.6)',
+                    borderColor: 'rgba(54, 162, 235, 1)',
+                    borderWidth: 1
+                }]
+            },
+            options: {
+                responsive: true,
+                indexAxis: 'y',
+                scales: {
+                    x: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value;
+                            }
+                        }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const value = context.raw || 0;
+                                return `$${value.toFixed(2)}`;
+                            }
+                        }
                     }
                 }
             }
@@ -201,29 +264,81 @@
 
     // Category-wise Expense Proportion (Doughnut Chart)
     function drawCategoryProportionChart() {
-        let ctx = document.getElementById("categoryProportionChart").getContext("2d");
-        let categoryTotals = {};
-
-        expenses.forEach(expense => {
-            categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
-        });
-
-        let labels = Object.keys(categoryTotals);
-        let data = Object.values(categoryTotals);
-
-        new Chart(ctx, {
+        if (!reportData.category_totals || Object.keys(reportData.category_totals).length === 0) {
+            document.getElementById("categoryProportionChart").parentElement.innerHTML = 
+                '<div class="alert alert-info">No expense data available to generate this chart.</div>';
+            return;
+        }
+        
+        const ctx = document.getElementById("categoryProportionChart").getContext("2d");
+        const labels = Object.keys(reportData.category_totals);
+        const data = Object.values(reportData.category_totals);
+        
+        charts.categoryProportionChart = new Chart(ctx, {
             type: 'doughnut',
             data: {
                 labels: labels,
                 datasets: [{
                     data: data,
-                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff']
+                    backgroundColor: ['#ff6384', '#36a2eb', '#ffcd56', '#4bc0c0', '#9966ff', '#ff9f40', '#c9cbcf']
                 }]
             },
             options: {
-                responsive: true
+                responsive: true,
+                plugins: {
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                const label = context.label || '';
+                                const value = context.raw || 0;
+                                const total = context.chart.data.datasets[0].data.reduce((a, b) => a + b, 0);
+                                const percentage = Math.round((value / total) * 100);
+                                return `${label}: $${value.toFixed(2)} (${percentage}%)`;
+                            }
+                        }
+                    }
+                }
             }
         });
+    }
+
+    // Update expense breakdown table
+    function updateExpenseBreakdownTable() {
+        const tbody = document.getElementById('expense-breakdown-tbody');
+        
+        if (!reportData.category_totals || Object.keys(reportData.category_totals).length === 0) {
+            tbody.innerHTML = '<tr><td colspan="3" class="text-center">No expense data available</td></tr>';
+            return;
+        }
+        
+        // Calculate total expenses
+        const totalExpenses = Object.values(reportData.category_totals).reduce((sum, amount) => sum + amount, 0);
+        
+        // Clear table
+        tbody.innerHTML = '';
+        
+        // Add rows for each category
+        Object.entries(reportData.category_totals)
+            .sort((a, b) => b[1] - a[1]) // Sort by amount descending
+            .forEach(([category, amount]) => {
+                const percentage = ((amount / totalExpenses) * 100).toFixed(1);
+                
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td><span class="badge bg-secondary">${category}</span></td>
+                    <td>$${amount.toFixed(2)}</td>
+                    <td>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar" role="progressbar" style="width: ${percentage}%;" 
+                                aria-valuenow="${percentage}" aria-valuemin="0" aria-valuemax="100">
+                                ${percentage}%
+                            </div>
+                        </div>
+                    </td>
+                `;
+                
+                tbody.appendChild(row);
+            });
     }
 </script>
 {% endblock %}

@@ -135,8 +135,7 @@ def add_expense():
         )
         db.session.add(expense)
         db.session.commit()
-        #flash('Expense added successfully', 'success')
-        return redirect(url_for('expenses'))
+        return jsonify({"success": True, "message": "Expense added successfully"})
     return render_template('expenses.html')
 
 @app.route('/delete_expense/<int:expense_id>', methods=['POST'])
@@ -185,4 +184,65 @@ def add_budget():
     db.session.commit()
     flash('Budget added successfully!', 'success')
     return redirect(url_for('budget'))
+
+@app.route('/api/expenses')
+@login_required
+def get_expenses_json():
+    user_expenses = Expense.query.filter_by(user_id=current_user.id).all()
+    expenses_list = []
+    for expense in user_expenses:
+        expenses_list.append({
+            'id': expense.id,
+            'description': expense.description,
+            'amount': expense.amount,
+            'category': expense.category,
+            'date': expense.date.strftime('%Y-%m-%d')
+        })
+    return jsonify(expenses_list)
+
+@app.route('/api/reports')
+@login_required
+def get_reports_data():
+    # Get all user expenses
+    user_expenses = Expense.query.filter_by(user_id=current_user.id).all()
+    
+    # Prepare expense data for reports
+    expenses_list = []
+    for expense in user_expenses:
+        expenses_list.append({
+            'id': expense.id,
+            'description': expense.description,
+            'amount': expense.amount,
+            'category': expense.category,
+            'date': expense.date.strftime('%Y-%m-%d')
+        })
+    
+    # Get monthly expense totals
+    monthly_totals = {}
+    for expense in user_expenses:
+        month_key = expense.date.strftime('%Y-%m')
+        if month_key not in monthly_totals:
+            monthly_totals[month_key] = 0
+        monthly_totals[month_key] += expense.amount
+    
+    # Convert to list format for the chart
+    monthly_data = [{"month": k, "total": v} for k, v in monthly_totals.items()]
+    monthly_data.sort(key=lambda x: x["month"])
+    
+    # Get category totals
+    category_totals = {}
+    for expense in user_expenses:
+        if expense.category not in category_totals:
+            category_totals[expense.category] = 0
+        category_totals[expense.category] += expense.amount
+    
+    # Get top expenses
+    top_expenses = sorted(expenses_list, key=lambda x: x['amount'], reverse=True)[:5]
+    
+    return jsonify({
+        'expenses': expenses_list,
+        'monthly_totals': monthly_data,
+        'category_totals': category_totals,
+        'top_expenses': top_expenses
+    })
 

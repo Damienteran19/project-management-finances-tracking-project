@@ -27,8 +27,15 @@
             <input type="number" id="expense-amount" class="form-control" placeholder="Amount" required>
         </div>
         <div class="form-group">
-            <input type="text" id="expense-category" class="form-control" placeholder="Category" list="category-list" required>
-            <datalist id="category-list"></datalist>
+            <select class="form-select" id="expense-category" name="category" required>
+                <option value="" disabled selected>Select Category</option>
+                <option value="Food">Food</option>
+                <option value="Transportation">Transportation</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Bills">Bills</option>
+                <option value="Other">Other</option>
+            </select>
         </div>
         <div class="form-group">
             <input type="date" id="expense-date" class="form-control" required>
@@ -63,7 +70,7 @@
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="expenses-table-body">
                         {% for expense in expenses %}
                         <tr>
                             <td>{{ expense.description }}</td>
@@ -106,7 +113,15 @@
                 </div>
                 <div class="form-group mt-3">
                     <label for="category-filter">Category</label>
-                    <input type="text" id="category-filter" class="form-control" placeholder="Enter category">
+                    <select class="form-select" id="category-filter">
+                        <option value="">All Categories</option>
+                        <option value="Food">Food</option>
+                        <option value="Transportation">Transportation</option>
+                        <option value="Entertainment">Entertainment</option>
+                        <option value="Shopping">Shopping</option>
+                        <option value="Bills">Bills</option>
+                        <option value="Other">Other</option>
+                    </select>
                 </div>
             </div>
             <div class="modal-footer">
@@ -121,17 +136,12 @@
 <!-- JavaScript for Handling Expenses -->
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-    let expenses = JSON.parse(localStorage.getItem("expenses")) || [];
-    let originalExpenses = [...expenses]; // Store a copy for clearing filters
-    let categoryUsage = JSON.parse(localStorage.getItem("categoryUsage")) || {};
-
+    let expenses = [];
+    let originalExpenses = []; // Store a copy for clearing filters
     let expenseChart;
 
     document.addEventListener("DOMContentLoaded", () => {
         loadExpenses();
-        updateCategorySuggestions();
-        updateChart();
-
         document.getElementById("expense-form").addEventListener("submit", addExpense);
         document.getElementById("apply-filters").addEventListener("click", applyFilters);
         document.getElementById("clear-filters").addEventListener("click", clearFilters);
@@ -139,52 +149,49 @@
     });
 
     async function loadExpenses() {
-        const response = await fetch('/expenses');
-        expenses = await response.json();
-        originalExpenses = [...expenses];
-    
-        document.getElementById("expenses-table-body").innerHTML = "";
-        expenses.forEach(expense => appendExpenseToTable(expense));
-        updateCategorySuggestions();
-        updateChart();
-    }
-
-    function appendExpenseToTable(expense) {
-        const tableBody = document.getElementById("expenses-table-body");
-        const newRow = document.createElement("tr");
-
-        newRow.innerHTML = `
-            <td>${expense.description}</td>
-            <td>$${expense.amount.toFixed(2)}</td>
-            <td>${expense.category}</td>
-            <td>${expense.date}</td>
-            <td>
-                <button class="btn btn-danger btn-sm" onclick="deleteExpense(${expense.id})">
-                    <i class="bi bi-trash-fill"></i>
-                </button>
-            </td>
-        `;
-
-        tableBody.appendChild(newRow);
-    }
-
-    async function deleteExpense(id) {
-        const response = await fetch(`/expenses/${id}`, { method: 'DELETE' });
-
-        if (response.ok) {
-            loadExpenses();
-        } else {
-            alert("Failed to delete expense.");
+        try {
+            const response = await fetch('/api/expenses');
+            expenses = await response.json();
+            originalExpenses = [...expenses];
+            
+            // Update table
+            const tableBody = document.querySelector("table tbody");
+            tableBody.innerHTML = "";  // Clear existing rows
+            
+            if (expenses.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = '<td colspan="5" class="text-center">No expenses found</td>';
+                tableBody.appendChild(row);
+            } else {
+                expenses.forEach(expense => {
+                    const row = document.createElement("tr");
+                    row.innerHTML = `
+                        <td>${expense.description}</td>
+                        <td>$${expense.amount.toFixed(2)}</td>
+                        <td>${expense.category}</td>
+                        <td>${expense.date}</td>
+                        <td>
+                            <form action="/delete_expense/${expense.id}" method="post" style="display:inline;">
+                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                            </form>
+                        </td>
+                    `;
+                    tableBody.appendChild(row);
+                });
+            }
+            
+            updateChart();
+        } catch (error) {
+            console.error("Error loading expenses:", error);
         }
     }
-
 
     async function addExpense(event) {
         event.preventDefault();
 
         const description = document.getElementById("expense-name").value.trim();
         const amount = parseFloat(document.getElementById("expense-amount").value.trim());
-        const category = document.getElementById("expense-category").value.trim();
+        const category = document.getElementById("expense-category").value;
         const date = document.getElementById("expense-date").value;
 
         if (!description || isNaN(amount) || !category || !date) {
@@ -193,31 +200,27 @@
         }
 
         const newExpense = { description, amount, category, date };
-        const response = await fetch('/add_expenses', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(newExpense)
-        });
+        
+        try {
+            const response = await fetch('/add_expenses', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(newExpense)
+            });
 
-        if (response.ok) {
-            loadExpenses();
-            document.getElementById("expense-form").reset();
-        } else {
-            alert("Failed to add expense.");
+            if (response.ok) {
+                const result = await response.json();
+                console.log(result.message);
+                document.getElementById("expense-form").reset();
+                document.getElementById("expense-category").selectedIndex = 0; // Reset select to first option
+                loadExpenses();  // Reload expenses after adding
+            } else {
+                alert("Failed to add expense.");
+            }
+        } catch (error) {
+            console.error("Error adding expense:", error);
+            alert("An error occurred while adding the expense.");
         }
-    }
-
-
-    function updateCategorySuggestions() {
-        const categoryList = document.getElementById("category-filter");
-        categoryList.innerHTML = '';
-
-        const categories = [...new Set(expenses.map(expense => expense.category))];
-        categories.forEach(category => {
-            const option = document.createElement("option");
-            option.value = category;
-            categoryList.appendChild(option);
-        });
     }
 
     function updateChart() {
@@ -226,7 +229,7 @@
         }
 
         const categoryTotals = {};
-        expense.forEach(expense => {
+        expenses.forEach(expense => {
             categoryTotals[expense.category] = (categoryTotals[expense.category] || 0) + expense.amount;
         });
 
@@ -234,33 +237,53 @@
             labels: Object.keys(categoryTotals),
             datasets: [{
                 data: Object.values(categoryTotals),
-                backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#FF9F40"]
+                backgroundColor: ["#FF6384", "#36A2EB", "#FFCE56", "#4BC0C0", "#FF9F40", "#9966FF", "#FF99CC"]
             }]
         };
 
         const ctx = document.getElementById('expenseChart').getContext('2d');
         expenseChart = new Chart(ctx, {
             type: 'pie',
-            data: chartData
+            data: chartData,
+            options: {
+                responsive: true,
+                maintainAspectRatio: false
+            }
         });
     }
-
-    window.onload = updateChart;
     
     function performSearch() {
         const searchQuery = document.getElementById("search-input").value.trim().toLowerCase();
-        let filteredExpenses;
-
+        
         if (searchQuery) {
-            filteredExpenses = originalExpenses.filter(expense => {
-                return expense.name.toLowerCase().includes(searchQuery); // Only search by name
+            expenses = originalExpenses.filter(expense => {
+                return expense.description.toLowerCase().includes(searchQuery) || 
+                       expense.category.toLowerCase().includes(searchQuery);
             });
         } else {
-            filteredExpenses = [...originalExpenses];
+            expenses = [...originalExpenses];
         }
-
-        expenses = filteredExpenses;
-        loadExpenses();
+        
+        const tableBody = document.querySelector("table tbody");
+        tableBody.innerHTML = "";
+        
+        expenses.forEach(expense => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${expense.description}</td>
+                <td>$${expense.amount.toFixed(2)}</td>
+                <td>${expense.category}</td>
+                <td>${expense.date}</td>
+                <td>
+                    <form action="/delete_expense/${expense.id}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        
+        updateChart();
     }
 
     function handleSearchInputKeyDown(event) {
@@ -274,24 +297,47 @@
         const priceMax = parseFloat(document.getElementById("price-max").value) || Infinity;
         const startDate = document.getElementById("start-date").value;
         const endDate = document.getElementById("end-date").value;
-        const categoryInput = document.getElementById("category-filter").value.trim().toLowerCase();
+        const categoryFilter = document.getElementById("category-filter").value;
 
         // Filter the expenses array
         expenses = originalExpenses.filter(expense => {
             const price = expense.amount;
-            const category = expense.category.toLowerCase();
+            const category = expense.category;
             const date = expense.date;
 
             const matchesPrice = price >= priceMin && price <= priceMax;
-            const matchesCategory = categoryInput === "" || category === categoryInput;
-            const matchesStartDate = startDate === "" || date >= startDate;
-            const matchesEndDate = endDate === "" || date <= endDate;
+            const matchesCategory = !categoryFilter || category === categoryFilter;
+            const matchesStartDate = !startDate || date >= startDate;
+            const matchesEndDate = !endDate || date <= endDate;
 
             return matchesPrice && matchesCategory && matchesStartDate && matchesEndDate;
         });
 
-        loadExpenses();
-        $('#filterModal').modal('hide');
+        const tableBody = document.querySelector("table tbody");
+        tableBody.innerHTML = "";
+        
+        expenses.forEach(expense => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${expense.description}</td>
+                <td>$${expense.amount.toFixed(2)}</td>
+                <td>${expense.category}</td>
+                <td>${expense.date}</td>
+                <td>
+                    <form action="/delete_expense/${expense.id}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        
+        updateChart();
+        
+        const filterModal = bootstrap.Modal.getInstance(document.getElementById('filterModal'));
+        if (filterModal) {
+            filterModal.hide();
+        }
     }
 
     function clearFilters() {
@@ -302,8 +348,32 @@
         document.getElementById("category-filter").value = '';
 
         expenses = [...originalExpenses]; // Restore original expenses
-        loadExpenses();
-        $('#filterModal').modal('hide');
+        
+        const tableBody = document.querySelector("table tbody");
+        tableBody.innerHTML = "";
+        
+        expenses.forEach(expense => {
+            const row = document.createElement("tr");
+            row.innerHTML = `
+                <td>${expense.description}</td>
+                <td>$${expense.amount.toFixed(2)}</td>
+                <td>${expense.category}</td>
+                <td>${expense.date}</td>
+                <td>
+                    <form action="/delete_expense/${expense.id}" method="post" style="display:inline;">
+                        <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+                    </form>
+                </td>
+            `;
+            tableBody.appendChild(row);
+        });
+        
+        updateChart();
+        
+        const filterModal = bootstrap.Modal.getInstance(document.getElementById('filterModal'));
+        if (filterModal) {
+            filterModal.hide();
+        }
     }
 </script>
 
