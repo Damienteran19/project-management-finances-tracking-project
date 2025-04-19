@@ -28,7 +28,7 @@
                         <td>{{ budget.category }}</td>
                         <td>${{ "%.2f"|format(budget.total_amount) }}</td>
                         <td>
-                            <button class="btn btn-sm btn-outline-primary" onclick="editBudget('{{ budget.id }}', '{{ budget.category }}', '{{ budget.amount }}')" data-bs-toggle="modal" data-bs-target="#editBudgetModal">
+                            <button class="btn btn-sm btn-outline-primary" onclick="editBudget('{{ budget.id }}', '{{ budget.category }}', '{{ budget.total_amount }}')" data-bs-toggle="modal" data-bs-target="#editBudgetModal">
                                 Edit
                             </button>
                             <button class="btn btn-sm btn-outline-danger" onclick="deleteBudget('{{ budget.id }}')" data-bs-toggle="modal" data-bs-target="#deleteBudgetModal">
