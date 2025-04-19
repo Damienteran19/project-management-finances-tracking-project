@@ -200,6 +200,54 @@ def get_expenses_json():
         })
     return jsonify(expenses_list)
 
+@app.route('/budgets/edit/<int:budget_id>', methods=['POST'])
+@login_required
+def edit_budget(budget_id):
+    budget = Budget.query.get_or_404(budget_id)
+
+    if budget.user_id != current_user.id:
+        flash("Unauthorized action", "danger")
+        return redirect(url_for('budget'))
+
+    category = request.form.get('category')
+    total_amount = request.form.get('total_amount')
+
+    if not category or not total_amount:
+        flash('All fields are required.', 'danger')
+        return redirect(url_for('budget'))
+
+    budget.category = category
+    budget.total_amount = float(total_amount)
+    db.session.commit()
+
+    flash('Budget updated successfully!', 'success')
+    return redirect(url_for('budget'))
+
+
+@app.route('/budgets/delete/<int:budget_id>', methods=['POST'])
+@login_required
+def delete_budget(budget_id):
+    budget = Budget.query.get_or_404(budget_id)
+
+    if budget.user_id != current_user.id:
+        flash("Unauthorized action", "danger")
+        return redirect(url_for('budget'))
+
+    db.session.delete(budget)
+    db.session.commit()
+    flash('Budget deleted successfully!', 'success')
+    return redirect(url_for('budget'))
+
+
+@app.route('/privacy')
+def privacy():
+    return render_template('privacy.html')
+
+@app.route('/terms')
+def terms():
+    return render_template('terms.html')
+
+
 @app.route('/api/reports')
 @login_required
 def get_reports_data():
