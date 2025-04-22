@@ -15,14 +15,14 @@ document.addEventListener('DOMContentLoaded', function() {
         localStorage.setItem('darkMode', isDark);
     });
   
-    // Handle flash messages auto-dismiss
-    const alerts = document.querySelectorAll('.alert');
-    alerts.forEach(alert => {
-        setTimeout(() => {
-            alert.classList.remove('show');
-            setTimeout(() => alert.remove(), 150);
-        }, 5000);
-    });
+    // // Handle flash messages auto-dismiss
+    // const alerts = document.querySelectorAll('.alert');
+    // alerts.forEach(alert => {
+    //     setTimeout(() => {
+    //         alert.classList.remove('show');
+    //         setTimeout(() => alert.remove(), 150);
+    //     }, 5000);
+    // });
   
     // Form validation
     const forms = document.querySelectorAll('form');

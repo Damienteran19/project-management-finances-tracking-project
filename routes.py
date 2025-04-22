@@ -99,15 +99,25 @@ def dashboard():
 
     # Budget usage breakdown
     budgets_data = []
+    exceeded_budgets = []  # Track budgets that exceed 80%
     for budget in user_budgets:
         spent = expenses_by_category.get(budget.category, 0)
         remaining = budget.total_amount - spent
+        percentage = (spent / budget.total_amount) * 100 if budget.total_amount > 0 else 0
         budgets_data.append({
             "category": budget.category,
             "amount": budget.total_amount,
             "spent": spent,
-            "remaining": remaining
+            "remaining": remaining,
+            "percentage": percentage
         })
+        if percentage >= 80:  # Add to exceeded budgets if 80% or more is spent
+            exceeded_budgets.append({
+                "category": budget.category,
+                "spent": spent,
+                "total": budget.total_amount,
+                "percentage": percentage
+            })
 
     # Total budget (for progress bar)
     total_budget = sum(b.total_amount for b in user_budgets)
@@ -118,7 +128,8 @@ def dashboard():
         expenses_by_category=expenses_by_category,
         recent_expenses=recent_expenses,
         budgets_data=budgets_data,
-        total_budget=total_budget
+        total_budget=total_budget,
+        exceeded_budgets=exceeded_budgets  # Pass exceeded budgets to the template
     )
 
 @app.route('/add_expenses', methods=['GET', 'POST'])
