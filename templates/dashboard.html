@@ -3,6 +3,27 @@
 {% block title %}Dashboard{% endblock %}
 
 {% block content %}
+
+{% if exceeded_budgets %}
+<div class="alert alert-warning alert-dismissible" role="alert">
+    <strong>Budget Alert!</strong> You have exceeded or are close to exceeding the budget for the following categories:
+    <ul>
+        {% for budget in exceeded_budgets %}
+        <li>
+            <strong>{{ budget.category }}</strong>: Spent ${{ "%.2f"|format(budget.spent) }} out of ${{ "%.2f"|format(budget.total) }} 
+            ({{ "%.1f"|format(budget.percentage) }}%)
+        </li>
+        {% endfor %}
+    </ul>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+{% endif %}
+
+<div style="border: 1px solid #ccc; padding: 10px; text-align: center; margin: 10px auto; max-width: 80%; border-radius: 5px;">
+    Welcome to your financial dashboard! Here you can view your total expenses, track your spending by category, and monitor your budget health.
+    You will receive notifications when you approach or exceed your budget limits.
+</div>
+
 <div class="container-fluid dashboard-container">
     <!-- Summary Cards Row -->
     <div class="row mb-4">

@@ -1,9 +1,15 @@
-
 {% extends "base.html" %}
 
 {% block title %}Budgets{% endblock %}
 
 {% block content %}
+
+<div style="border: 1px solid #ccc; padding: 10px; text-align: center; margin: 10px auto; max-width: 80%; border-radius: 5px;">
+    This page allows you to create new budgets, edit existing budgets, and delete unwanted budget categories.
+    You will recieve a notification when you have spent more than 80% of your budget for a particular category.
+</div>
+
+
 <div class="d-flex justify-content-between align-items-center mb-4">
     <h1>Budgets</h1>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
